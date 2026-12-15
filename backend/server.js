@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const cors = require("cors");
-const { v4: uuidv4 } = require("uuid");
+const { randomUUID } = require("node:crypto");
 const registerIncomeRoutes = require("./routes/income");
 const registerServiceRoutes = require("./routes/service");
 const {
@@ -128,7 +128,7 @@ app.post("/api/auth/register", async (req, res) => {
   const hashed = await bcrypt.hash(password, 10);
 
   const user = {
-    id: uuidv4(),
+    id: randomUUID(),
     email,
     password: hashed,
   };
@@ -160,7 +160,7 @@ app.post("/api/auth/login", async (req, res) => {
       process.env.CRAY_ADMIN_EMAIL && process.env.CRAY_ADMIN_PASSWORD &&
       email === process.env.CRAY_ADMIN_EMAIL && password === process.env.CRAY_ADMIN_PASSWORD &&
       password.length >= 8 && Buffer.byteLength(password, "utf8") <= 72) {
-    user = { id: uuidv4(), email, password: await bcrypt.hash(password, 10) };
+    user = { id: randomUUID(), email, password: await bcrypt.hash(password, 10) };
     data.users.push(user);
     await saveData(data);
   }
@@ -239,7 +239,7 @@ app.post(
 
     const image = req.file && prepareImage(req.file.buffer, req.user.id);
     const car = {
-      id: uuidv4(),
+      id: randomUUID(),
 
       title: title || "No title",
 
@@ -569,7 +569,7 @@ app.post(
     }
 
     const driver = {
-      id: uuidv4(),
+      id: randomUUID(),
 
       ...result.value,
 

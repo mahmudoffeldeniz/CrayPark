@@ -1,5 +1,5 @@
 
-const { v4: uuidv4 } = require("uuid");
+const { randomUUID } = require("node:crypto");
 
 // =====================================
 // CRAY PARK - SERVICE & MAINTENANCE
@@ -323,7 +323,7 @@ module.exports = function registerServiceRoutes(
     }
 
     const record = {
-      id: uuidv4(),
+      id: randomUUID(),
 
       carId: car.id,
 

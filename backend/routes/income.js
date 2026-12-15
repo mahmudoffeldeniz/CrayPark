@@ -1,5 +1,5 @@
 
-const { v4: uuidv4 } = require("uuid");
+const { randomUUID } = require("node:crypto");
 
 // =====================================
 // CRAY PARK - INCOME MANAGEMENT
@@ -260,7 +260,7 @@ module.exports = function registerIncomeRoutes(
     // PAYMENT RECORD
 
     const payment = {
-      id: uuidv4(),
+      id: randomUUID(),
 
       driverId: driver.id,
 
