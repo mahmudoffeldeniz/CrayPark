@@ -1,3 +1,5 @@
+import { validationHandler, Notice, useFeedback } from "./Feedback";
+import { t, amount } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useState, useEffect } from 'react';
@@ -35,16 +37,20 @@ export default function AddCarModal({
   onSaved,
   initial
 }) {
+  const { confirmDelete, clearScope } = useFeedback();
+  const [error, setError] = useState("");
   const [title, setTitle] = useState('');
   const [expenses, setExpenses] = useState([]);
   const [image, setImage] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    setError("");
     setTitle(initial?.title || '');
     setExpenses(parseExpenses(initial?.expenses));
     setImage(null);
-  }, [initial, show]);
+    return () => clearScope("expense-draft");
+  }, [initial, show, clearScope]);
 
   const addExpense = () => {
     setExpenses(prev => [
@@ -68,10 +74,31 @@ export default function AddCarModal({
     );
   };
 
-  const removeExpense = (index) => {
-    setExpenses(prev =>
-      prev.filter((_, i) => i !== index)
-    );
+  const removeExpense = index => {
+    if (saving) return;
+    const expense = expenses[index];
+    const next = expenses[index + 1];
+    const remove = () => {
+      setExpenses(prev => prev.filter((_, i) => i !== index));
+    };
+    if (!String(expense.title || "").trim() && !expense.amount) {
+      remove();
+      return;
+    }
+    confirmDelete({
+      title: "Xərc silinsin?",
+      detail: [expense.title, amount(expense.amount) + " AZN"].filter(Boolean).join(" · "),
+      hint: "Xərc siyahıdan çıxarılacaq. Dəyişiklik yadda saxladıqdan sonra qüvvəyə minəcək.",
+      success: "Xərc siyahıdan çıxarıldı.",
+      scope: "expense-draft",
+      onDelete: remove,
+      undo: () => setExpenses(prev => {
+        const restored = [...prev];
+        const position = next ? prev.findIndex(item => item.id === next.id) : -1;
+        restored.splice(position < 0 ? index : position, 0, expense);
+        return restored;
+      }),
+    });
   };
 
   const total = expenses.reduce(
@@ -86,7 +113,7 @@ export default function AddCarModal({
     if (saving) return;
 
     if (!title.trim()) {
-      alert('Avtomobilin adını daxil edin!');
+      setError("Avtomobilin adını daxil edin!");
       return;
     }
 
@@ -99,7 +126,7 @@ export default function AddCarModal({
     );
 
     if (invalidExpense) {
-      alert('Xərcin adını və məbləğini düzgün daxil edin!');
+      setError("Xərcin adını və məbləğini düzgün daxil edin!");
       return;
     }
 
@@ -141,14 +168,11 @@ export default function AddCarModal({
         );
       }
 
-      onSaved(res.data);
+      onSaved(res);
       onClose();
 
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        'Məlumat yadda saxlanılmadı!'
-      );
+      setError(err.response?.data?.message || "Məlumat yadda saxlanılmadı!");
     } finally {
       setSaving(false);
     }
@@ -157,9 +181,9 @@ export default function AddCarModal({
   if (!show) return null;
 
   const inputStyle = {
-    background: '#111318',
-    color: '#ffffff',
-    border: '1px solid #353535',
+    background: 'var(--cray-surface)',
+    color: 'var(--cray-text)',
+    border: '1px solid var(--cray-border)',
     borderRadius: '8px',
     padding: '12px'
   };
@@ -184,8 +208,8 @@ export default function AddCarModal({
           maxWidth: '550px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          background: '#15171c',
-          color: '#ffffff',
+          background: 'var(--cray-surface)',
+          color: 'var(--cray-text)',
           border: '1px solid #c9a45c',
           borderRadius: '16px',
           padding: '24px',
@@ -193,17 +217,22 @@ export default function AddCarModal({
         }}
       >
         <h4 style={{
-          color: '#c9a45c',
+          color: 'var(--cray-gold)',
           marginBottom: '24px'
         }}>
           {initial
-            ? 'Avtomobili redaktə et'
-            : 'Yeni avtomobil əlavə et'}
+            ? t("Avtomobili redaktə et")
+            : t("Yeni avtomobil əlavə et")}
         </h4>
 
-        <form onSubmit={submit}>
+        <form onInvalid={validationHandler(setError)} onSubmit={submit}>
+          {error && (
+            <div className="car-form-feedback">
+              <Notice onDismiss={() => setError("")}>{t(error)}</Notice>
+            </div>
+          )}
 
-          <label>Avtomobilin adı</label>
+          <label>{t("Avtomobilin adı")}</label>
 
           <input
             className="form-control mt-2 mb-4"
@@ -214,8 +243,8 @@ export default function AddCarModal({
             required
           />
 
-          <h5 style={{ color: '#c9a45c' }}>
-            Xərclər
+          <h5 style={{ color: 'var(--cray-gold)' }}>
+            {t("Xərclər")}
           </h5>
 
           {expenses.map((expense, index) => (
@@ -236,7 +265,7 @@ export default function AddCarModal({
                   flex: '2 1 120px',
                   minWidth: 0
                 }}
-                placeholder="Xərcin adı"
+                placeholder={t("Xərcin adı")}
                 value={expense.title || ''}
                 onChange={e =>
                   updateExpense(
@@ -275,7 +304,7 @@ export default function AddCarModal({
                 className="btn btn-outline-danger"
                 onClick={() => removeExpense(index)}
               >
-                Sil
+                {t("Sil")}
               </button>
             </div>
           ))}
@@ -287,35 +316,35 @@ export default function AddCarModal({
               width: '100%',
               padding: '12px',
               background: 'transparent',
-              color: '#c9a45c',
+              color: 'var(--cray-gold)',
               border: '1px dashed #c9a45c',
               borderRadius: '8px',
               marginBottom: '20px',
               cursor: 'pointer'
             }}
           >
-            + Xərc əlavə et
+            {t("+ Xərc əlavə et")}
           </button>
 
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
-            background: '#090b0f',
+            background: 'var(--cray-surface)',
             borderRadius: '10px',
             padding: '16px',
             marginBottom: '20px'
           }}>
-            <span>Ümumi xərc</span>
+            <span>{t("Ümumi xərc")}</span>
 
             <strong style={{
-              color: '#c9a45c',
+              color: 'var(--cray-gold)',
               fontSize: '20px'
             }}>
-              {total.toFixed(2)} AZN
+              {amount(total)} AZN
             </strong>
           </div>
 
-          <label>Avtomobilin şəkli</label>
+          <label>{t("Avtomobilin şəkli")}</label>
 
           <input
             className="form-control mt-2 mb-4"
@@ -338,7 +367,7 @@ export default function AddCarModal({
               onClick={onClose}
               disabled={saving}
             >
-              Bağla
+              {t("Bağla")}
             </button>
 
             <button
@@ -353,7 +382,7 @@ export default function AddCarModal({
                 borderRadius: '8px'
               }}
             >
-              {saving ? 'Saxlanılır...' : 'Yadda saxla'}
+              {saving ? t("Saxlanılır...") : t("Yadda saxla")}
             </button>
           </div>
         </form>

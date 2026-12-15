@@ -22,22 +22,22 @@
 }
 
 .cp-expense-stat-icon.gold {
-  color: #d4ad60;
+  color: var(--cray-gold);
   background: rgba(212, 173, 96, 0.1);
 }
 
 .cp-expense-stat-icon.blue {
-  color: #679af5;
+  color: var(--cray-blue);
   background: rgba(103, 154, 245, 0.1);
 }
 
 .cp-expense-stat-icon.purple {
-  color: #ac87ef;
+  color: var(--cray-purple);
   background: rgba(172, 135, 239, 0.1);
 }
 
 .cp-expense-stat-icon.green {
-  color: #45c58b;
+  color: var(--cray-success);
   background: rgba(69, 197, 139, 0.1);
 }
 
@@ -55,14 +55,11 @@
   padding: 22px;
   margin-bottom: 24px;
 
-  background: linear-gradient(
-    120deg,
-    rgba(212, 173, 96, 0.06),
-    #15161b 65%
-  );
+  background: var(--cray-surface);
 
-  border: 1px solid #403729;
-  border-radius: 11px;
+  border: 1px solid var(--cray-border);
+  border-radius: 16px;
+  box-shadow: var(--cray-shadow);
 }
 
 .cp-expense-add-info {
@@ -81,21 +78,21 @@
   flex-shrink: 0;
 
   background: rgba(212, 173, 96, 0.1);
-  border: 1px solid #493c28;
+  border: 1px solid var(--cray-border);
   border-radius: 10px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-expense-add-info h3 {
-  color: #f3f3f5;
+  color: var(--cray-text);
   font-size: 16px;
   font-weight: 600;
   margin: 0 0 6px;
 }
 
 .cp-expense-add-info p {
-  color: #92949e;
+  color: var(--cray-muted);
   font-size: 12px;
   margin: 0;
 }
@@ -120,8 +117,8 @@
   padding: 15px;
   margin-bottom: 18px;
 
-  background: #15161b;
-  border: 1px solid #27282e;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 10px;
 }
 
@@ -134,11 +131,11 @@
   min-width: 0;
   padding: 12px 14px;
 
-  background: #101116;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: #92949e;
+  color: var(--cray-muted);
 }
 
 .cp-expense-search:focus-within {
@@ -157,13 +154,12 @@
   border: none;
   outline: none;
 
-  color: #f3f3f5;
+  color: var(--cray-text);
   font-size: 13px;
-  color-scheme: dark;
 }
 
 .cp-expense-search input::placeholder {
-  color: #858790;
+  color: var(--cray-muted);
 }
 
 /* SELECT */
@@ -174,13 +170,12 @@
   max-width: 100%;
   padding: 11px 14px;
 
-  background: #101116;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: #c1c3c9;
+  color: var(--cray-text);
   font-size: 13px;
-  color-scheme: dark;
   outline: none;
 }
 
@@ -199,19 +194,19 @@
   width: 44px;
   height: 44px;
 
-  background: #191a20;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: #92949e;
+  color: var(--cray-muted);
   cursor: pointer;
   transition: 0.2s;
 }
 
 .cp-expense-reset:hover {
-  color: #d4ad60;
+  color: var(--cray-gold);
   border-color: #80683e;
-  background: #29241b;
+  background: var(--cray-hover);
 }
 
 /* ==================================
@@ -228,14 +223,14 @@
   padding: 8px 3px;
   margin-bottom: 18px;
 
-  color: #92949e;
+  color: var(--cray-muted);
   font-size: 13px;
 }
 
 .cp-expense-summary strong {
   margin-left: 10px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
   font-size: 16px;
   font-weight: 700;
 }
@@ -265,15 +260,15 @@
   height: 38px;
   flex-shrink: 0;
 
-  background: #29241b;
-  border: 1px solid #403729;
+  background: var(--cray-hover);
+  border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-expense-car strong {
-  color: #eeeeee;
+  color: var(--cray-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -285,7 +280,7 @@
 }
 
 .cp-expense-name svg {
-  color: #858790;
+  color: var(--cray-muted);
 }
 
 /* EDIT BUTTON */
@@ -298,11 +293,11 @@
   width: 37px;
   height: 37px;
 
-  background: #29241b;
-  border: 1px solid #493c28;
+  background: var(--cray-hover);
+  border: 1px solid var(--cray-border);
   border-radius: 7px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
   cursor: pointer;
   transition: 0.2s;
 }

@@ -1,3 +1,5 @@
+import { Notice, useFeedback } from "./Feedback";
+import { t, amount } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useState } from "react";
@@ -32,7 +34,7 @@ function monthKey(value) {
 }
 
 function money(value) {
-  return Number(value).toFixed(2) + " AZN";
+  return amount(value) + " AZN";
 }
 
 function cents(value) {
@@ -55,6 +57,7 @@ export default function DashboardFinance({
   const [error, setError] = useState("");
 
   const userId = user?.id;
+  const { revision } = useFeedback();
 
   useEffect(() => {
     if (!userId || !token) {
@@ -91,7 +94,7 @@ export default function DashboardFinance({
 
     return () => controller.abort();
 
-  }, [userId, token]);
+  }, [userId, token, revision]);
 
   if (!userId || !token) return null;
 
@@ -126,28 +129,28 @@ export default function DashboardFinance({
 
   const stats = [
     {
-      title: "Bu ayın gəliri",
+      title: t("Bu ayın gəliri"),
       value: income,
       icon: TrendingUp,
-      color: "#45c58b",
+      color: "var(--cray-success)",
     },
     {
-      title: "Bu ayın xərcləri",
+      title: t("Bu ayın xərcləri"),
       value: expenses,
       icon: Wallet,
-      color: "#ef9292",
+      color: "var(--cray-danger)",
     },
     {
-      title: "Gəlir − xərc",
+      title: t("Gəlir − xərc"),
       value: difference,
       icon: ChartNoAxesColumn,
-      color: difference >= 0 ? "#d4ad60" : "#ef9292",
+      color: difference >= 0 ? "var(--cray-gold)" : "var(--cray-danger)",
     },
     {
-      title: "Ümumi sürücü borcu",
+      title: t("Ümumi sürücü borcu"),
       value: debt,
       icon: Receipt,
-      color: "#ef9292",
+      color: "var(--cray-danger)",
     },
   ];
 
@@ -155,17 +158,17 @@ export default function DashboardFinance({
     <section style={{ margin: "24px 0" }}>
 
       <h2 style={{
-        color: "#d4ad60",
+        color: "var(--cray-gold)",
         fontSize: "19px",
         marginBottom: "18px",
       }}>
-        Aylıq maliyyə vəziyyəti
+        {t("Aylıq maliyyə vəziyyəti")}
       </h2>
 
       {(error || fetchError) && (
-        <p style={{ color: "#ef9292" }}>
-          Maliyyə məlumatları tam yüklənmədi.
-        </p>
+        <Notice>
+          {t("Maliyyə məlumatları tam yüklənmədi.")}
+        </Notice>
       )}
 
       <div className="cray-stats-grid">
@@ -190,12 +193,11 @@ export default function DashboardFinance({
       </div>
 
       <p style={{
-        color: "#92949e",
+        color: "var(--cray-muted)",
         fontSize: "12px",
         marginTop: "12px",
       }}>
-        Hesablamalar sistemə daxil edilmiş ödənişlər
-        və avtomobil xərcləri üzrə aparılır.
+        {t("Hesablamalar sistemə daxil edilmiş ödənişlər və avtomobil xərcləri üzrə aparılır.")}
       </p>
 
     </section>

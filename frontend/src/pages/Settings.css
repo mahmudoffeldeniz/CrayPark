@@ -8,8 +8,8 @@
 
 .cp-settings-card {
   padding: 26px;
-  background: #15161b;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 12px;
 }
 
@@ -19,24 +19,24 @@
   gap: 15px;
   padding-bottom: 22px;
   margin-bottom: 24px;
-  border-bottom: 1px solid #303138;
+  border-bottom: 1px solid var(--cray-border);
 }
 
 .cp-settings-header > svg {
-  color: #d4ad60;
+  color: var(--cray-gold);
   flex-shrink: 0;
 }
 
 .cp-settings-header h2 {
   margin: 0 0 6px;
   font-size: 18px;
-  color: #f3f3f5;
+  color: var(--cray-text);
 }
 
 .cp-settings-header p {
   margin: 0;
   font-size: 13px;
-  color: #92949e;
+  color: var(--cray-muted);
 }
 
 .cp-settings-card form {
@@ -57,28 +57,10 @@
 }
 
 .cp-settings-hint {
-  color: #92949e;
+  color: var(--cray-muted);
   font-size: 12px;
   line-height: 1.7;
   margin: 0;
-}
-
-.cp-settings-message {
-  padding: 13px 15px;
-  font-size: 13px;
-  border-radius: 7px;
-}
-
-.cp-settings-message.success {
-  color: #45c58b;
-  border: 1px solid #315b46;
-  background: rgba(69, 197, 139, 0.07);
-}
-
-.cp-settings-message.error {
-  color: #ef9292;
-  border: 1px solid #663c3c;
-  background: rgba(239, 146, 146, 0.07);
 }
 
 @media (max-width: 1000px) {

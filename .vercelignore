@@ -1,0 +1,11 @@
+.git
+.vercel
+**/node_modules
+**/build
+**/.env
+**/.env.*
+**/*.bak
+backend/data.json
+backend/data-backup.json
+backend/uploads
+backend/reset-password.js

@@ -1,3 +1,5 @@
+import { validationHandler, Notice } from "./Feedback";
+import { t } from "../i18n";
 
 import React, { useEffect, useRef, useState } from "react";
 import { X, Wrench, Save } from "lucide-react";
@@ -87,8 +89,8 @@ export default function AddServiceModal({
       type,
       title:
         !prev.title ||
-        prev.title === SERVICE_TYPES[prev.type]
-          ? SERVICE_TYPES[type]
+        prev.title === t(SERVICE_TYPES[prev.type])
+          ? t(SERVICE_TYPES[type])
           : prev.title,
     }));
   };
@@ -158,10 +160,10 @@ export default function AddServiceModal({
 
           <h2 id="service-modal-title">
             {readOnly
-              ? "Servis məlumatları"
+              ? t("Servis məlumatları")
               : initial
-                ? "Servisi redaktə et"
-                : "Yeni servis əlavə et"}
+                ? t("Servisi redaktə et")
+                : t("Yeni servis əlavə et")}
           </h2>
         </div>
 
@@ -170,7 +172,7 @@ export default function AddServiceModal({
           className="cp-driver-close"
           disabled={saving}
           onClick={onClose}
-          aria-label="Bağla"
+          aria-label={t("Bağla")}
         >
           <X size={22} />
         </button>
@@ -179,22 +181,18 @@ export default function AddServiceModal({
 
       {/* FORM */}
 
-      <form onSubmit={submit}>
+      <form onInvalid={validationHandler(setError)} onSubmit={submit}>
 
         <div className="cp-driver-modal-body">
 
-          {error && (
-            <div className="cp-driver-error" role="alert">
-              {error}
-            </div>
-          )}
+          {error && <Notice>{t(error)}</Notice>}
 
           <fieldset disabled={saving || readOnly}>
 
             <div className="cp-driver-form-grid">
 
               <label className="cp-driver-field">
-                <span>Avtomobil *</span>
+                <span>{t("Avtomobil *")}</span>
 
                 {initial ? (
                   <input
@@ -209,7 +207,7 @@ export default function AddServiceModal({
                     required
                   >
                     <option value="">
-                      Avtomobil seçin
+                      {t("Avtomobil seçin")}
                     </option>
 
                     {cars.map(car => (
@@ -222,7 +220,7 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Servis növü *</span>
+                <span>{t("Servis növü *")}</span>
 
                 <select
                   name="type"
@@ -233,7 +231,7 @@ export default function AddServiceModal({
                   {Object.entries(SERVICE_TYPES).map(
                     ([key, label]) => (
                       <option key={key} value={key}>
-                        {label}
+                        {t(label)}
                       </option>
                     )
                   )}
@@ -241,20 +239,20 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Servisin adı *</span>
+                <span>{t("Servisin adı *")}</span>
 
                 <input
                   name="title"
                   value={form.title}
                   onChange={change}
-                  placeholder="Məsələn: Yağ və filtr dəyişimi"
+                  placeholder={t("Məsələn: Yağ və filtr dəyişimi")}
                   maxLength={150}
                   required
                 />
               </label>
 
               <label className="cp-driver-field">
-                <span>Servis tarixi *</span>
+                <span>{t("Servis tarixi *")}</span>
 
                 <input
                   type="date"
@@ -267,7 +265,7 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Servis zamanı yürüş (km)</span>
+                <span>{t("Servis zamanı yürüş (km)")}</span>
 
                 <input
                   type="number"
@@ -282,7 +280,7 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Servis xərci (AZN)</span>
+                <span>{t("Servis xərci (AZN)")}</span>
 
                 <input
                   type="number"
@@ -297,7 +295,7 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Növbəti servis kilometri</span>
+                <span>{t("Növbəti servis kilometri")}</span>
 
                 <input
                   type="number"
@@ -312,7 +310,7 @@ export default function AddServiceModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Növbəti servis tarixi</span>
+                <span>{t("Növbəti servis tarixi")}</span>
 
                 <input
                   type="date"
@@ -326,19 +324,19 @@ export default function AddServiceModal({
             </div>
 
             <label className="cp-driver-field cp-driver-notes">
-              <span>Servis mərkəzi / Usta</span>
+              <span>{t("Servis mərkəzi / Usta")}</span>
 
               <input
                 name="provider"
                 value={form.provider}
                 onChange={change}
                 maxLength={200}
-                placeholder="Servis mərkəzinin adı"
+                placeholder={t("Servis mərkəzinin adı")}
               />
             </label>
 
             <label className="cp-driver-field cp-driver-notes">
-              <span>Əlavə qeydlər</span>
+              <span>{t("Əlavə qeydlər")}</span>
 
               <textarea
                 name="notes"
@@ -346,7 +344,7 @@ export default function AddServiceModal({
                 value={form.notes}
                 onChange={change}
                 maxLength={2000}
-                placeholder="Görülən işlər və dəyişdirilən ehtiyat hissələri..."
+                placeholder={t("Görülən işlər və dəyişdirilən ehtiyat hissələri...")}
               />
             </label>
 
@@ -364,7 +362,7 @@ export default function AddServiceModal({
             onClick={onClose}
             disabled={saving}
           >
-            Bağla
+            {t("Bağla")}
           </button>
 
           {!readOnly && (
@@ -376,8 +374,8 @@ export default function AddServiceModal({
               <Save size={18} />
 
               {saving
-                ? "Yadda saxlanılır..."
-                : "Yadda saxla"}
+                ? t("Yadda saxlanılır...")
+                : t("Yadda saxla")}
             </button>
           )}
 

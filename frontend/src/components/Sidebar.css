@@ -13,15 +13,15 @@
   display: flex;
   flex-direction: column;
 
-  background: #111216;
-  border-right: 1px solid #25262c;
+  background: #0d1b2a;
+  border-right: 1px solid #1b2c40;
   color: #ffffff;
 
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
 
-  font-family: Arial, sans-serif;
+  font-family: inherit;
 }
 
 .cray-sidebar * {
@@ -38,7 +38,7 @@
   gap: 13px;
 
   padding: 30px 20px;
-  border-bottom: 1px solid #25262c;
+  border-bottom: 1px solid #1b2c40;
 }
 
 .cray-brand-logo {
@@ -74,7 +74,7 @@
   letter-spacing: 1.6px;
   white-space: nowrap;
 
-  color: #d4ad60;
+  color: #e7bf78;
 }
 
 .cray-brand-text span {
@@ -83,7 +83,7 @@
   letter-spacing: 1.8px;
   white-space: nowrap;
 
-  color: #777981;
+  color: #93a6bf;
 }
 
 /* =========================
@@ -99,7 +99,7 @@
   margin-bottom: 17px;
   padding-left: 13px;
 
-  color: #64666f;
+  color: #93a6bf;
 
   font-size: 10px;
   font-weight: 600;
@@ -122,7 +122,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
 
-  color: #9698a1;
+  color: #b5c4d7;
   text-align: left;
 
   font-size: 14px;
@@ -141,12 +141,12 @@
 }
 
 .cray-sidebar-link:hover {
-  background: #1c1d23;
+  background: #14263a;
   color: #ffffff;
 }
 
 .cray-sidebar-link.active {
-  color: #d4ad60;
+  color: #e7bf78;
   background: rgba(212, 173, 96, 0.09);
   border-color: rgba(212, 173, 96, 0.17);
 }
@@ -162,16 +162,16 @@
   width: 3px;
   border-radius: 4px;
 
-  background: #d4ad60;
+  background: #e7bf78;
 }
 
 .cray-link-arrow {
-  color: #d4ad60;
+  color: #e7bf78;
 }
 
 .cray-sidebar-link:focus-visible,
 .cray-logout-button:focus-visible {
-  outline: 2px solid #d4ad60;
+  outline: 2px solid #e7bf78;
   outline-offset: 2px;
 }
 
@@ -190,8 +190,8 @@
 
   padding: 13px 10px;
 
-  background: #191a20;
-  border: 1px solid #292a31;
+  background: #122338;
+  border: 1px solid #20334a;
   border-radius: 9px;
 }
 
@@ -207,7 +207,7 @@
   background: rgba(212, 173, 96, 0.1);
   border-radius: 8px;
 
-  color: #d4ad60;
+  color: #e7bf78;
 }
 
 .cray-profile-info {
@@ -227,7 +227,7 @@
 }
 
 .cray-profile-info span {
-  color: #777981;
+  color: #93a6bf;
   font-size: 11px;
 }
 
@@ -248,7 +248,7 @@
   border: 1px solid transparent;
   border-radius: 7px;
 
-  color: #9698a1;
+  color: #b5c4d7;
 
   font-size: 13px;
   cursor: pointer;
@@ -270,7 +270,7 @@
   margin-top: 17px;
   padding: 18px 9px 4px;
 
-  border-top: 1px solid #25262c;
+  border-top: 1px solid #1b2c40;
 }
 
 .cray-system-status {
@@ -278,7 +278,7 @@
   align-items: center;
   gap: 8px;
 
-  color: #9698a1;
+  color: #b5c4d7;
   font-size: 11px;
 }
 
@@ -288,20 +288,20 @@
   width: 7px;
   height: 7px;
 
-  background: #d4ad60;
+  background: #e7bf78;
   border-radius: 50%;
 }
 
 .cray-sidebar-footer p {
   margin: 13px 0 5px;
 
-  color: #676971;
+  color: #93a6bf;
   font-size: 10px;
   letter-spacing: 0.5px;
 }
 
 .cray-sidebar-footer > span {
-  color: #555760;
+  color: #93a6bf;
   font-size: 10px;
 }
 
@@ -318,7 +318,7 @@
 }
 
 .cray-sidebar::-webkit-scrollbar-thumb {
-  background: #353239;
+  background: #30445a;
   border-radius: 10px;
 }
 /* SIDEBAR SIZE FIX */

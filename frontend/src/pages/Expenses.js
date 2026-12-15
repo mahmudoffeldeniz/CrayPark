@@ -1,3 +1,4 @@
+import { t, countLabel, locale } from "../i18n";
 
 import React, { useState } from "react";
 
@@ -49,7 +50,7 @@ function getMonthKey(value) {
 function getMonthLabel(key) {
   const [year, month] = key.split("-").map(Number);
 
-  return new Intl.DateTimeFormat("az-AZ", {
+  return new Intl.DateTimeFormat(locale(), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -133,30 +134,30 @@ export default function Expenses({
 
   const stats = [
     {
-      title: "Ümumi xərclər",
+      title: t("Ümumi xərclər"),
       value: formatMoney(totalExpenses),
-      description: "Bütün dövrlər üzrə",
+      description: t("Bütün dövrlər üzrə"),
       icon: Wallet,
       color: "gold",
     },
     {
-      title: "Bu ayın xərcləri",
+      title: t("Bu ayın xərcləri"),
       value: formatMoney(currentTotal),
       description: getMonthLabel(currentMonth),
       icon: CalendarDays,
       color: "blue",
     },
     {
-      title: "Keçən ayın xərcləri",
+      title: t("Keçən ayın xərcləri"),
       value: formatMoney(previousTotal),
       description: getMonthLabel(previousMonth),
       icon: Calendar,
       color: "purple",
     },
     {
-      title: "Xərc qeydləri",
+      title: t("Xərc qeydləri"),
       value: expenses.length,
-      description: "Ümumi əməliyyatlar",
+      description: t("Ümumi əməliyyatlar"),
       icon: Receipt,
       color: "green",
     },
@@ -167,14 +168,14 @@ export default function Expenses({
   const filteredExpenses = expenses
     .filter(item => {
       const searchText = [
-        item.title || "Digər xərc",
+        item.title || t("Digər xərc"),
         item.carName,
       ]
         .join(" ")
-        .toLocaleLowerCase("az-AZ");
+        .toLocaleLowerCase(locale());
 
       const matchesSearch = searchText.includes(
-        query.trim().toLocaleLowerCase("az-AZ")
+        query.trim().toLocaleLowerCase(locale())
       );
 
       const matchesCar =
@@ -261,14 +262,13 @@ export default function Expenses({
       <div className="cray-page-heading">
         <div>
           <span className="cray-eyebrow">
-            EXPENSE MANAGEMENT
+            {t("EXPENSE MANAGEMENT")}
           </span>
 
-          <h1>Xərclər</h1>
+          <h1>{t("Xərclər")}</h1>
 
           <p>
-            Avtomobil parkının bütün maliyyə
-            xərclərini idarə edin.
+            {t("Avtomobil parkının bütün maliyyə xərclərini idarə edin.")}
           </p>
         </div>
       </div>
@@ -326,10 +326,10 @@ export default function Expenses({
               </div>
 
               <div>
-                <h3>Yeni xərc əlavə et</h3>
+                <h3>{t("Yeni xərc əlavə et")}</h3>
 
                 <p>
-                  Xərc əlavə etmək üçün avtomobil seçin.
+                  {t("Xərc əlavə etmək üçün avtomobil seçin.")}
                 </p>
               </div>
 
@@ -338,7 +338,7 @@ export default function Expenses({
             <div className="cp-expense-add-actions">
 
               <select
-                aria-label="Xərc üçün avtomobil seç"
+                aria-label={t("Xərc üçün avtomobil seç")}
                 value={selectedCar?.id || ""}
                 onChange={e => setAddCarId(e.target.value)}
               >
@@ -358,7 +358,7 @@ export default function Expenses({
                 onClick={handleAddExpense}
               >
                 <Plus size={19} />
-                Xərc əlavə et
+                {t("Xərc əlavə et")}
               </button>
 
             </div>
@@ -377,8 +377,8 @@ export default function Expenses({
 
           <input
             type="search"
-            placeholder="Xərc və ya avtomobil axtar..."
-            aria-label="Xərc axtar"
+            placeholder={t("Xərc və ya avtomobil axtar...")}
+            aria-label={t("Xərc axtar")}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -386,13 +386,13 @@ export default function Expenses({
         </label>
 
         <select
-          aria-label="Avtomobil filtri"
+          aria-label={t("Avtomobil filtri")}
           value={carFilter}
           onChange={e => setCarFilter(e.target.value)}
         >
 
           <option value="all">
-            Bütün avtomobillər
+            {t("Bütün avtomobillər")}
           </option>
 
           {cars.map(car => (
@@ -407,13 +407,13 @@ export default function Expenses({
         </select>
 
         <select
-          aria-label="Ay filtri"
+          aria-label={t("Ay filtri")}
           value={monthFilter}
           onChange={e => setMonthFilter(e.target.value)}
         >
 
           <option value="all">
-            Bütün tarixlər
+            {t("Bütün tarixlər")}
           </option>
 
           {availableMonths.map(key => (
@@ -425,32 +425,32 @@ export default function Expenses({
         </select>
 
         <select
-          aria-label="Sıralama"
+          aria-label={t("Sıralama")}
           value={sortOrder}
           onChange={e => setSortOrder(e.target.value)}
         >
           <option value="newest">
-            Ən yeni
+            {t("Ən yeni")}
           </option>
 
           <option value="oldest">
-            Ən köhnə
+            {t("Ən köhnə")}
           </option>
 
           <option value="highest">
-            Ən yüksək məbləğ
+            {t("Ən yüksək məbləğ")}
           </option>
 
           <option value="lowest">
-            Ən aşağı məbləğ
+            {t("Ən aşağı məbləğ")}
           </option>
         </select>
 
         <button
           type="button"
           className="cp-expense-reset"
-          title="Filtrləri sıfırla"
-          aria-label="Filtrləri sıfırla"
+          title={t("Filtrləri sıfırla")}
+          aria-label={t("Filtrləri sıfırla")}
           onClick={resetFilters}
         >
           <RotateCcw size={18} />
@@ -465,11 +465,11 @@ export default function Expenses({
         <div className="cp-expense-summary">
 
           <span>
-            {filteredExpenses.length} xərc qeydi
+            {countLabel("xərc qeydi", filteredExpenses.length)}
           </span>
 
           <div>
-            Seçilmiş xərclər:
+            {t("Seçilmiş xərclər:")}
 
             <strong>
               {formatMoney(filteredTotal)}
@@ -495,12 +495,12 @@ export default function Expenses({
                 <thead>
                   <tr>
                     <th>№</th>
-                    <th>Avtomobil</th>
-                    <th>Xərc növü</th>
-                    <th>Tarix</th>
-                    <th>Məbləğ</th>
+                    <th>{t("Avtomobil")}</th>
+                    <th>{t("Xərc növü")}</th>
+                    <th>{t("Tarix")}</th>
+                    <th>{t("Məbləğ")}</th>
                     {ownedCars.length > 0 && (
-                      <th>Əməliyyatlar</th>
+                      <th>{t("Əməliyyatlar")}</th>
                     )}
                   </tr>
                 </thead>
@@ -532,7 +532,7 @@ export default function Expenses({
 
                           <Receipt size={16} />
 
-                          {item.title || "Digər xərc"}
+                          {item.title || t("Digər xərc")}
 
                         </div>
                       </td>
@@ -555,8 +555,8 @@ export default function Expenses({
                             <button
                               type="button"
                               className="cp-expense-edit"
-                              title="Avtomobilin xərclərini redaktə et"
-                              aria-label="Avtomobilin xərclərini redaktə et"
+                              title={t("Avtomobilin xərclərini redaktə et")}
+                              aria-label={t("Avtomobilin xərclərini redaktə et")}
                               onClick={() =>
                                 handleEditExpense(item.carId)
                               }
@@ -593,10 +593,10 @@ export default function Expenses({
 
             <Receipt size={45} />
 
-            <h3>Xərc tapılmadı</h3>
+            <h3>{t("Xərc tapılmadı")}</h3>
 
             <p>
-              Seçilmiş filtrlərə uyğun xərc mövcud deyil.
+              {t("Seçilmiş filtrlərə uyğun xərc mövcud deyil.")}
             </p>
 
             <button
@@ -604,7 +604,7 @@ export default function Expenses({
               className="cray-secondary-button"
               onClick={resetFilters}
             >
-              Filtrləri sıfırla
+              {t("Filtrləri sıfırla")}
             </button>
 
           </div>

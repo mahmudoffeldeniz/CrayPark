@@ -23,8 +23,8 @@
   padding: 14px;
   margin-bottom: 20px;
 
-  background: #15161b;
-  border: 1px solid #27282e;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 10px;
 }
 
@@ -41,11 +41,11 @@
 
   padding: 11px 13px;
 
-  background: #101116;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 7px;
 
-  color: #92949e;
+  color: var(--cray-muted);
   transition: 0.2s;
 }
 
@@ -65,17 +65,16 @@
   border: none;
   outline: none;
 
-  color: #f3f3f5;
+  color: var(--cray-text);
   font-size: 14px;
-  color-scheme: dark;
 }
 
 .cp-cars-search input::placeholder {
-  color: #92949e;
+  color: var(--cray-muted);
 }
 
 .cp-cars-count {
-  color: #92949e;
+  color: var(--cray-muted);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -100,11 +99,11 @@
   width: 37px;
   height: 37px;
 
-  border: 1px solid #303138;
+  border: 1px solid var(--cray-border);
   border-radius: 7px;
 
-  background: #191a20;
-  color: #a4a6af;
+  background: var(--cray-surface);
+  color: var(--cray-muted);
 
   cursor: pointer;
   transition: all 0.2s ease;
@@ -113,9 +112,9 @@
 .cp-view-switch button.active,
 .cp-view-switch button:hover,
 .cp-car-actions button:hover {
-  color: #d4ad60;
+  color: var(--cray-gold);
   border-color: #80683e;
-  background: #29241b;
+  background: var(--cray-hover);
 }
 
 /* ==================================
@@ -138,7 +137,7 @@
   border: none;
   background: none;
 
-  color: #f3f3f5;
+  color: var(--cray-text);
   text-align: left;
 
   cursor: pointer;
@@ -146,7 +145,7 @@
 }
 
 .cp-car-name:hover {
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 /* ==================================
@@ -166,8 +165,8 @@
 
   border-radius: 7px;
 
-  background: #25262c;
-  color: #d4ad60;
+  background: var(--cray-hover);
+  color: var(--cray-gold);
 
   overflow: hidden;
 }
@@ -191,17 +190,17 @@
 ================================== */
 
 .cp-car-actions .cp-edit {
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-car-actions .cp-delete {
-  color: #ef9292;
+  color: var(--cray-danger);
 }
 
 .cp-car-actions .cp-delete:hover {
-  background: #382123;
+  background: rgba(219, 56, 75, 0.14);
   border-color: #8a4545;
-  color: #ffaaaa;
+  color: var(--cray-danger);
 }
 
 .cray-cars-page button:focus-visible {

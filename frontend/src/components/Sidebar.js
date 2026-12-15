@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 
 import React from "react";
 
@@ -74,7 +75,7 @@ export default function Sidebar({
 
         <div className="cray-brand-text">
           <h2>CRAY PARK</h2>
-          <span>FLEET MANAGEMENT</span>
+          <span>{t("FLEET MANAGEMENT")}</span>
         </div>
       </div>
 
@@ -83,7 +84,7 @@ export default function Sidebar({
       <nav className="cray-sidebar-menu">
 
         <div className="cray-menu-heading">
-          İDARƏETMƏ
+          {t("İDARƏETMƏ")}
         </div>
 
         {menuItems.map((item) => {
@@ -103,7 +104,7 @@ export default function Sidebar({
               <Icon size={20} strokeWidth={1.7} />
 
               <span className="cray-link-label">
-                {item.label}
+                {t(item.label)}
               </span>
 
               {isActive && (
@@ -129,11 +130,11 @@ export default function Sidebar({
 
           <div className="cray-profile-info">
             <strong>
-              {user?.name || (user ? "İstifadəçi" : "Qonaq")}
+              {user?.name || (user ? t("İstifadəçi") : t("Qonaq"))}
             </strong>
 
             <span>
-              {user ? "İstifadəçi hesabı" : "İzləyici hesabı"}
+              {user ? t("İstifadəçi hesabı") : t("İzləyici hesabı")}
             </span>
           </div>
 
@@ -147,7 +148,7 @@ export default function Sidebar({
           >
             <LogOut size={18} />
 
-            <span>Çıxış et</span>
+            <span>{t("Çıxış et")}</span>
           </button>
         )}
 
@@ -155,11 +156,11 @@ export default function Sidebar({
 
           <div className="cray-system-status">
             <span className="cray-status-dot" />
-            İdarəetmə sistemi
+            {t("İdarəetmə sistemi")}
           </div>
 
           <p>CRAY PARK © 2026</p>
-          <span>Version 1.0.0</span>
+          <span>{t("Version 1.0.0")}</span>
 
         </div>
 

@@ -1,7 +1,5 @@
 
 const express = require("express");
-const fs = require("fs");
-const path = require("path");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
@@ -9,62 +7,16 @@ const cors = require("cors");
 const { v4: uuidv4 } = require("uuid");
 const registerIncomeRoutes = require("./routes/income");
 const registerServiceRoutes = require("./routes/service");
+const {
+  hosted, persistentImages, uploadDir, loadData, saveData, prepareImage, loadImage,
+} = require("./storage");
 
 // =====================================
 // CRAY PARK - CONFIGURATION
 // =====================================
 
-const DATA_FILE = path.join(__dirname, "data.json");
-const UPLOAD_DIR = path.join(__dirname, "uploads");
-
-const JWT_SECRET =
-  process.env.JWT_SECRET || "change_this_secret_in_prod";
-
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR);
-}
-
-if (!fs.existsSync(DATA_FILE)) {
-  fs.writeFileSync(
-    DATA_FILE,
-    JSON.stringify(
-      {
-        users: [],
-        cars: [],
-        drivers: [],
-      },
-      null,
-      2
-    )
-  );
-}
-
-// =====================================
-// DATABASE
-// =====================================
-
-function loadData() {
-  const data = JSON.parse(
-    fs.readFileSync(DATA_FILE, "utf8")
-  );
-
-  if (data.drivers === undefined) {
-    data.drivers = [];
-  }
-
-  if (data.payments === undefined) {
-    data.payments = [];
-  }
-
-  return data;
-}
-
-function saveData(data) {
-  fs.writeFileSync(
-    DATA_FILE,
-    JSON.stringify(data, null, 2)
-  );
-}
+const JWT_SECRET = process.env.JWT_SECRET || (hosted ? null : "change_this_secret_in_prod");
+const IMAGE_SESSION_COOKIE = "cray_image_session";
 
 // =====================================
 // EXPRESS
@@ -73,36 +25,55 @@ function saveData(data) {
 const app = express();
 
 
-app.use(cors());
+if (!hosted) {
+  app.use(cors({ exposedHeaders: ["X-Undo-Token"] }));
+  app.use("/uploads", express.static(uploadDir));
+}
 app.use(express.json());
 
-app.use(
-  "/uploads",
-  express.static(UPLOAD_DIR)
-);
-
-// =====================================
-// MULTER - IMAGE UPLOAD
-// =====================================
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, UPLOAD_DIR);
-  },
-
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-
-    cb(
-      null,
-      `${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}${ext}`
-    );
-  },
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  if (!JWT_SECRET) return res.status(503).json({ message: "JWT_SECRET təyin edilməyib." });
+  next();
 });
 
-const upload = multer({ storage });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 2, fieldSize: 256 * 1024 },
+});
+const imageCookieOptions = {
+  httpOnly: true,
+  secure: hosted,
+  sameSite: "strict",
+  path: "/api",
+};
+
+if (persistentImages) {
+  app.get("/api/images/:id", async (req, res) => {
+    const cookie = (req.headers.cookie || "").split(/;\s*/)
+      .find(item => item.startsWith(IMAGE_SESSION_COOKIE + "="));
+    const token = cookie?.slice(IMAGE_SESSION_COOKIE.length + 1);
+    let user;
+    try {
+      user = jwt.verify(token, JWT_SECRET);
+    } catch {
+      return res.sendStatus(401);
+    }
+
+    const image = await loadImage(req.params.id, user.id);
+    if (!image) return res.sendStatus(404);
+    res.set("X-Content-Type-Options", "nosniff").type(image.mime_type).send(image.content);
+  });
+
+}
+
+app.post("/api/auth/logout", (req, res) => {
+  res.clearCookie(IMAGE_SESSION_COOKIE, imageCookieOptions).sendStatus(204);
+});
+
+function imageUrl(id) {
+  return persistentImages ? `/api/images/${id}` : `/uploads/${id}`;
+}
 
 // =====================================
 // AUTH MIDDLEWARE
@@ -137,6 +108,7 @@ function authRequired(req, res, next) {
 // =====================================
 
 app.post("/api/auth/register", async (req, res) => {
+  if (hosted) return res.sendStatus(404);
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -145,7 +117,7 @@ app.post("/api/auth/register", async (req, res) => {
     });
   }
 
-  const data = loadData();
+  const data = await loadData();
 
   if (data.users.find(u => u.email === email)) {
     return res.status(400).json({
@@ -163,7 +135,7 @@ app.post("/api/auth/register", async (req, res) => {
 
   data.users.push(user);
 
-  saveData(data);
+  await saveData(data);
 
   res.json({
     message: "ok",
@@ -175,13 +147,23 @@ app.post("/api/auth/register", async (req, res) => {
 // =====================================
 
 app.post("/api/auth/login", async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Invalid credentials" });
+  }
 
-  const data = loadData();
+  const data = await loadData();
+  let user = data.users.find(item => item.email === email);
 
-  const user = data.users.find(
-    u => u.email === email
-  );
+  // Provision the first hosted account using the configured credentials.
+  if (!user && hosted && data.users.length === 0 &&
+      process.env.CRAY_ADMIN_EMAIL && process.env.CRAY_ADMIN_PASSWORD &&
+      email === process.env.CRAY_ADMIN_EMAIL && password === process.env.CRAY_ADMIN_PASSWORD &&
+      password.length >= 8 && Buffer.byteLength(password, "utf8") <= 72) {
+    user = { id: uuidv4(), email, password: await bcrypt.hash(password, 10) };
+    data.users.push(user);
+    await saveData(data);
+  }
 
   if (!user) {
     return res.status(400).json({
@@ -211,6 +193,10 @@ app.post("/api/auth/login", async (req, res) => {
     }
   );
 
+  if (persistentImages) {
+    res.cookie(IMAGE_SESSION_COOKIE, token, { ...imageCookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+  }
+
   res.json({
     token,
     user: {
@@ -224,10 +210,17 @@ app.post("/api/auth/login", async (req, res) => {
 // CARS - GET ALL
 // =====================================
 
-app.get("/api/cars", (req, res) => {
-  const data = loadData();
+const saveWithUndo = require("./routes/undo")(app, {
+  authRequired, loadData, saveData,
+});
 
-  res.json(data.cars);
+app.get("/api/cars", (req, res, next) => {
+  if (!hosted) return next();
+  if (!req.headers.authorization) return res.json([]);
+  return authRequired(req, res, next);
+}, async (req, res) => {
+  const data = await loadData();
+  res.json(hosted ? data.cars.filter(car => car.ownerId === req.user.id) : data.cars);
 });
 
 // =====================================
@@ -238,12 +231,13 @@ app.post(
   "/api/cars",
   authRequired,
   upload.single("image"),
-  (req, res) => {
+  async (req, res) => {
 
     const { title, expenses } = req.body;
 
-    const data = loadData();
+    const data = await loadData();
 
+    const image = req.file && prepareImage(req.file.buffer, req.user.id);
     const car = {
       id: uuidv4(),
 
@@ -251,9 +245,7 @@ app.post(
 
       expenses: expenses || "",
 
-      imageUrl: req.file
-        ? `/uploads/${req.file.filename}`
-        : null,
+      imageUrl: image ? imageUrl(image.id) : null,
 
       ownerId: req.user.id,
 
@@ -262,7 +254,7 @@ app.post(
 
     data.cars.unshift(car);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "cars", car.id, image);
 
     res.json(car);
   }
@@ -276,12 +268,12 @@ app.put(
   "/api/cars/:id",
   authRequired,
   upload.single("image"),
-  (req, res) => {
+  async (req, res) => {
 
     const { id } = req.params;
     const { title, expenses } = req.body;
 
-    const data = loadData();
+    const data = await loadData();
 
     const car = data.cars.find(
       c => c.id === id
@@ -302,11 +294,10 @@ app.put(
     car.title = title ?? car.title;
     car.expenses = expenses ?? car.expenses;
 
-    if (req.file) {
-      car.imageUrl = `/uploads/${req.file.filename}`;
-    }
+    const image = req.file && prepareImage(req.file.buffer, req.user.id);
+    if (image) car.imageUrl = imageUrl(image.id);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "cars", car.id, image);
 
     res.json(car);
   }
@@ -319,11 +310,11 @@ app.put(
 app.delete(
   "/api/cars/:id",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
     const { id } = req.params;
 
-    const data = loadData();
+    const data = await loadData();
 
     const index = data.cars.findIndex(
       c => c.id === id
@@ -347,7 +338,7 @@ app.delete(
     // Yalnız avtomobil təyinatı ləğv olunur.
 
     data.drivers.forEach(driver => {
-      if (driver.carId === id) {
+      if (driver.ownerId === req.user.id && driver.carId === id) {
         driver.carId = null;
 
         driver.updatedAt =
@@ -357,7 +348,7 @@ app.delete(
 
     data.cars.splice(index, 1);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "cars", id);
 
     res.json({
       message: "deleted",
@@ -513,9 +504,9 @@ function validateDriver(body, data, userId) {
 app.get(
   "/api/drivers",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     // Yalnız hesabın öz sürücüləri
 
@@ -534,9 +525,9 @@ app.get(
 app.get(
   "/api/drivers/:id",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const driver = data.drivers.find(
       d =>
@@ -561,9 +552,9 @@ app.get(
 app.post(
   "/api/drivers",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const result = validateDriver(
       req.body,
@@ -591,7 +582,7 @@ app.post(
 
     data.drivers.unshift(driver);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "drivers", driver.id);
 
     res.status(201).json(driver);
   }
@@ -604,9 +595,9 @@ app.post(
 app.put(
   "/api/drivers/:id",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const driver = data.drivers.find(
       d =>
@@ -643,7 +634,7 @@ app.put(
       }
     );
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "drivers", driver.id);
 
     res.json(driver);
   }
@@ -656,9 +647,9 @@ app.put(
 app.delete(
   "/api/drivers/:id",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const index = data.drivers.findIndex(
       d =>
@@ -674,7 +665,7 @@ app.delete(
 
     data.drivers.splice(index, 1);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "drivers", req.params.id);
 
     res.json({
       message: "Sürücü uğurla silindi",
@@ -686,7 +677,8 @@ app.delete(
 // SERVER STATUS
 // =====================================
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
+  await loadData();
   res.json({
     system: "CRAY PARK",
     status: "online",
@@ -705,7 +697,7 @@ app.get("/api/health", (req, res) => {
 
 registerIncomeRoutes(app, {
   loadData,
-  saveData,
+  saveWithUndo,
   authRequired,
 });
 
@@ -715,7 +707,7 @@ registerIncomeRoutes(app, {
 
 registerServiceRoutes(app, {
   loadData,
-  saveData,
+  saveWithUndo,
   authRequired,
 });
 
@@ -727,7 +719,7 @@ registerServiceRoutes(app, {
 app.put(
   "/api/auth/change-password",
   authRequired,
-  (req, res) => {
+  async (req, res) => {
     const {
       currentPassword,
       newPassword,
@@ -745,7 +737,7 @@ app.put(
       });
     }
 
-    const data = loadData();
+    const data = await loadData();
 
     const user = data.users.find(
       item => item.id === req.user.id
@@ -779,7 +771,7 @@ app.put(
       10
     );
 
-    saveData(data);
+    await saveData(data);
 
     res.json({
       message: "Şifrə uğurla dəyişdirildi",
@@ -794,9 +786,16 @@ app.put(
 
 
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ message: "Şəkil yüklənmədi. Fayl 4 MB həddini keçməməlidir." });
+  }
+  if ([400, 409].includes(err.status)) {
+    return res.status(err.status).json({ message: err.message });
+  }
   console.error(err);
 
-  res.status(500).json({
+  res.status(err.status === 503 ? 503 : 500).json({
     message: "Server xətası baş verdi",
   });
 });
@@ -807,13 +806,8 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, () => {
-  console.log("");
-  console.log("==================================");
-  console.log("   CRAY PARK MANAGEMENT SYSTEM");
-  console.log("==================================");
-  console.log(`   Server: http://localhost:${PORT}`);
-  console.log("   Status: ONLINE");
-  console.log("==================================");
-  console.log("");
-});
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`CRAY PARK: http://localhost:${PORT}`));
+}
+
+module.exports = app;

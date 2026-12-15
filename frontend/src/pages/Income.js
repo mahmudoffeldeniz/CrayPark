@@ -1,3 +1,5 @@
+import { useFeedback } from "../components/Feedback";
+import { t, countLabel, locale, amount, calendarDate } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useState } from "react";
@@ -36,7 +38,7 @@ function getToday() {
 }
 
 function money(value) {
-  return Number(value || 0).toFixed(2) + " AZN";
+  return amount(value) + " AZN";
 }
 
 function total(items, field) {
@@ -65,7 +67,6 @@ export default function Income({
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [actionError, setActionError] = useState("");
 
   const [query, setQuery] = useState("");
   const [driverFilter, setDriverFilter] = useState("all");
@@ -79,7 +80,7 @@ export default function Income({
   const [day, setDay] = useState("");
 
   const [modal, setModal] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const { confirmDelete, notify, revision } = useFeedback();
   const [reload, setReload] = useState(0);
 
   const userId = user?.id;
@@ -112,7 +113,6 @@ export default function Income({
 
     setLoading(true);
     setLoadError("");
-    setActionError("");
 
     Promise.all([
       axios.get(`${API_URL}/income`, requestConfig),
@@ -149,12 +149,11 @@ export default function Income({
 
     return () => controller.abort();
 
-  }, [userId, token, reload]);
+  }, [userId, token, reload, revision]);
 
   // CREATE OR UPDATE PAYMENT
 
   const handleSave = async form => {
-    setActionError("");
 
     const id = modal?.payment?.id;
 
@@ -189,39 +188,31 @@ export default function Income({
     setCarFilter("all");
     setStatusFilter("all");
     setQuery("");
+    notify(id ? "Dəyişikliklər yadda saxlanıldı." : "Ödəniş əlavə edildi.", {
+      response, detail: `${response.data.driverName} · ${calendarDate(response.data.date)}`,
+    });
   };
 
   // DELETE PAYMENT
 
-  const handleDelete = async payment => {
-    if (deleting) return;
+  const handleDelete = payment => {
+    confirmDelete({
+      title: "Ödəniş silinsin?",
+      detail: `${payment.driverName} · ${calendarDate(payment.date)} · ${money(payment.paidAmount)}`,
+      success: "Ödəniş silindi.",
+      failure: "Ödənişi silmək mümkün olmadı.",
+      onDelete: async () => {
+        const response = await axios.delete(
+          `${API_URL}/income/${payment.id}`,
+          config
+        );
 
-    const confirmed = window.confirm(
-      `${payment.driverName} — ${payment.date} tarixli ödəniş silinsin?`
-    );
-
-    if (!confirmed) return;
-
-    setDeleting(payment.id);
-    setActionError("");
-
-    try {
-      await axios.delete(
-        `${API_URL}/income/${payment.id}`,
-        config
-      );
-
-      setPayments(prev =>
-        prev.filter(item => item.id !== payment.id)
-      );
-    } catch (err) {
-      setActionError(
-        err.response?.data?.message ||
-        "Ödənişi silmək mümkün olmadı."
-      );
-    } finally {
-      setDeleting(null);
-    }
+        setPayments(prev =>
+          prev.filter(item => item.id !== payment.id)
+        );
+        return response;
+      },
+    });
   };
 
   // HISTORICAL DRIVERS AND CARS
@@ -265,11 +256,11 @@ export default function Income({
         payment.notes,
       ]
         .join(" ")
-        .toLocaleLowerCase("az-AZ");
+        .toLocaleLowerCase(locale());
 
       return (
         searchText.includes(
-          query.trim().toLocaleLowerCase("az-AZ")
+          query.trim().toLocaleLowerCase(locale())
         ) &&
 
         (!month ||
@@ -299,25 +290,25 @@ export default function Income({
 
   const stats = [
     {
-      title: "Ümumi plan",
+      title: t("Ümumi plan"),
       value: money(total(filtered, "expectedAmount")),
       icon: CalendarDays,
       color: "gold",
     },
     {
-      title: "Faktiki gəlir",
+      title: t("Faktiki gəlir"),
       value: money(total(filtered, "paidAmount")),
       icon: TrendingUp,
       color: "green",
     },
     {
-      title: "Qalıq borc",
+      title: t("Qalıq borc"),
       value: money(total(filtered, "debt")),
       icon: AlertCircle,
       color: "red",
     },
     {
-      title: "Artıq ödəniş",
+      title: t("Artıq ödəniş"),
       value: money(total(filtered, "overpayment")),
       icon: CircleCheck,
       color: "blue",
@@ -354,10 +345,10 @@ export default function Income({
         <div className="cray-page-heading">
           <div>
             <span className="cray-eyebrow">
-              INCOME MANAGEMENT
+              {t("INCOME MANAGEMENT")}
             </span>
 
-            <h1>Gəlirlər</h1>
+            <h1>{t("Gəlirlər")}</h1>
           </div>
         </div>
 
@@ -367,18 +358,17 @@ export default function Income({
             <LockKeyhole size={42} />
           </div>
 
-          <h2>Giriş tələb olunur</h2>
+          <h2>{t("Giriş tələb olunur")}</h2>
 
           <p>
-            Maliyyə məlumatlarına baxmaq üçün
-            sistemə daxil olun.
+            {t("Maliyyə məlumatlarına baxmaq üçün sistemə daxil olun.")}
           </p>
 
           <button
             className="cray-primary-button"
             onClick={onLogin}
           >
-            Daxil ol
+            {t("Daxil ol")}
           </button>
 
         </div>
@@ -395,14 +385,13 @@ export default function Income({
 
         <div>
           <span className="cray-eyebrow">
-            INCOME MANAGEMENT
+            {t("INCOME MANAGEMENT")}
           </span>
 
-          <h1>Gəlirlər</h1>
+          <h1>{t("Gəlirlər")}</h1>
 
           <p>
-            Gündəlik planları, ödənişləri və
-            sürücü borclarını idarə edin.
+            {t("Gündəlik planları, ödənişləri və sürücü borclarını idarə edin.")}
           </p>
         </div>
 
@@ -418,7 +407,7 @@ export default function Income({
           }
         >
           <Plus size={20} />
-          Ödəniş əlavə et
+          {t("Ödəniş əlavə et")}
         </button>
 
       </div>
@@ -432,7 +421,7 @@ export default function Income({
           <Wallet size={27} />
 
           <div>
-            <span>Bugünkü qeydə alınmış gəlir</span>
+            <span>{t("Bugünkü qeydə alınmış gəlir")}</span>
 
             <strong>
               {loading || loadError
@@ -448,7 +437,7 @@ export default function Income({
           <TrendingUp size={27} />
 
           <div>
-            <span>Bu ayın qeydə alınmış gəliri</span>
+            <span>{t("Bu ayın qeydə alınmış gəliri")}</span>
 
             <strong>
               {loading || loadError
@@ -482,7 +471,7 @@ export default function Income({
               {loading || loadError ? "—" : value}
             </h2>
 
-            <p>Seçilmiş qeydlər üzrə</p>
+            <p>{t("Seçilmiş qeydlər üzrə")}</p>
 
           </div>
         ))}
@@ -497,15 +486,14 @@ export default function Income({
           <AlertCircle size={20} />
 
           <span>
-            Ödəniş əlavə etmək üçün əvvəlcə
-            sürücü yaratmalısınız.
+            {t("Ödəniş əlavə etmək üçün əvvəlcə sürücü yaratmalısınız.")}
           </span>
 
           <button
             className="cray-secondary-button"
             onClick={() => onNavigate("drivers")}
           >
-            Sürücülər bölməsi
+            {t("Sürücülər bölməsi")}
           </button>
 
         </div>
@@ -520,19 +508,19 @@ export default function Income({
 
           <input
             type="search"
-            placeholder="Sürücü və ya avtomobil axtar..."
+            placeholder={t("Sürücü və ya avtomobil axtar...")}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            aria-label="Ödəniş axtar"
+            aria-label={t("Ödəniş axtar")}
           />
         </label>
 
         <select
           value={driverFilter}
           onChange={e => setDriverFilter(e.target.value)}
-          aria-label="Sürücü filtri"
+          aria-label={t("Sürücü filtri")}
         >
-          <option value="all">Bütün sürücülər</option>
+          <option value="all">{t("Bütün sürücülər")}</option>
 
           {Array.from(driverOptions).map(([id, name]) => (
             <option key={id} value={id}>{name}</option>
@@ -542,10 +530,10 @@ export default function Income({
         <select
           value={carFilter}
           onChange={e => setCarFilter(e.target.value)}
-          aria-label="Avtomobil filtri"
+          aria-label={t("Avtomobil filtri")}
         >
-          <option value="all">Bütün avtomobillər</option>
-          <option value="unassigned">Təyin edilməyib</option>
+          <option value="all">{t("Bütün avtomobillər")}</option>
+          <option value="unassigned">{t("Təyin edilməyib")}</option>
 
           {Array.from(carOptions).map(([id, name]) => (
             <option key={id} value={id}>{name}</option>
@@ -555,16 +543,16 @@ export default function Income({
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
-          aria-label="Status filtri"
+          aria-label={t("Status filtri")}
         >
-          <option value="all">Bütün statuslar</option>
-          <option value="paid">Ödənilib</option>
-          <option value="partial">Qismən ödənilib</option>
-          <option value="unpaid">Ödənilməyib</option>
+          <option value="all">{t("Bütün statuslar")}</option>
+          <option value="paid">{t("Ödənilib")}</option>
+          <option value="partial">{t("Qismən ödənilib")}</option>
+          <option value="unpaid">{t("Ödənilməyib")}</option>
         </select>
 
         <label className="cp-income-date-filter">
-          <span>Ay</span>
+          <span>{t("Ay")}</span>
 
           <input
             type="month"
@@ -577,7 +565,7 @@ export default function Income({
         </label>
 
         <label className="cp-income-date-filter">
-          <span>Gün</span>
+          <span>{t("Gün")}</span>
 
           <input
             type="date"
@@ -599,14 +587,14 @@ export default function Income({
             setDay("");
           }}
         >
-          Bütün tarixlər
+          {t("Bütün tarixlər")}
         </button>
 
         <button
           className="cp-expense-reset"
           onClick={resetFilters}
-          title="Filtrləri sıfırla"
-          aria-label="Filtrləri sıfırla"
+          title={t("Filtrləri sıfırla")}
+          aria-label={t("Filtrləri sıfırla")}
         >
           <RotateCcw size={18} />
         </button>
@@ -615,23 +603,17 @@ export default function Income({
 
       {loading && (
         <div className="cray-loading">
-          Ödənişlər yüklənir...
+          {t("Ödənişlər yüklənir...")}
         </div>
       )}
 
       {loadError && (
         <div className="cray-error" role="alert">
-          <span>{loadError}</span>
+          <span>{t(loadError)}</span>
 
           <button onClick={() => setReload(n => n + 1)}>
-            Yenidən yoxla
+            {t("Yenidən yoxla")}
           </button>
-        </div>
-      )}
-
-      {actionError && (
-        <div className="cp-driver-error" role="alert">
-          {actionError}
         </div>
       )}
 
@@ -641,10 +623,10 @@ export default function Income({
         <>
 
           <div className="cp-expense-summary">
-            <span>{filtered.length} ödəniş qeydi</span>
+            <span>{countLabel("ödəniş qeydi", filtered.length)}</span>
 
             <div>
-              Ümumi gəlir:
+              {t("Ümumi gəlir:")}
               <strong className="cp-income-green">
                 {money(total(filtered, "paidAmount"))}
               </strong>
@@ -660,14 +642,14 @@ export default function Income({
                 <thead>
                   <tr>
                     <th>№</th>
-                    <th>Sürücü</th>
-                    <th>Avtomobil</th>
-                    <th>Tarix</th>
-                    <th>Plan</th>
-                    <th>Ödəniş</th>
-                    <th>Borc</th>
-                    <th>Status</th>
-                    <th>Əməliyyatlar</th>
+                    <th>{t("Sürücü")}</th>
+                    <th>{t("Avtomobil")}</th>
+                    <th>{t("Tarix")}</th>
+                    <th>{t("Plan")}</th>
+                    <th>{t("Ödəniş")}</th>
+                    <th>{t("Borc")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Əməliyyatlar")}</th>
                   </tr>
                 </thead>
 
@@ -685,7 +667,7 @@ export default function Income({
                       <td>{payment.carName}</td>
 
                       <td>
-                        {payment.date.split("-").reverse().join(".")}
+                        {calendarDate(payment.date)}
                       </td>
 
                       <td>
@@ -709,7 +691,7 @@ export default function Income({
                           `cp-income-status ${payment.status}`
                         }>
                           <span />
-                          {statusLabels[payment.status]}
+                          {t(statusLabels[payment.status])}
                         </span>
                       </td>
 
@@ -719,8 +701,8 @@ export default function Income({
 
                           <button
                             className="edit"
-                            title="Redaktə et"
-                            aria-label="Redaktə et"
+                            title={t("Redaktə et")}
+                            aria-label={t("Redaktə et")}
                             onClick={() =>
                               setModal({ payment })
                             }
@@ -730,9 +712,8 @@ export default function Income({
 
                           <button
                             className="delete"
-                            title="Sil"
-                            aria-label="Sil"
-                            disabled={Boolean(deleting)}
+                            title={t("Sil")}
+                            aria-label={t("Sil")}
                             onClick={() =>
                               handleDelete(payment)
                             }
@@ -763,14 +744,14 @@ export default function Income({
 
           <h3>
             {payments.length === 0
-              ? "Ödəniş mövcud deyil"
-              : "Nəticə tapılmadı"}
+              ? t("Ödəniş mövcud deyil")
+              : t("Nəticə tapılmadı")}
           </h3>
 
           <p>
             {payments.length === 0
-              ? "İlk sürücü ödənişini əlavə edin."
-              : "Seçilmiş filtrlərə uyğun ödəniş yoxdur."}
+              ? t("İlk sürücü ödənişini əlavə edin.")
+              : t("Seçilmiş filtrlərə uyğun ödəniş yoxdur.")}
           </p>
 
           {drivers.length > 0 && payments.length === 0 ? (
@@ -779,14 +760,14 @@ export default function Income({
               onClick={() => setModal({ payment: null })}
             >
               <Plus size={18} />
-              Ödəniş əlavə et
+              {t("Ödəniş əlavə et")}
             </button>
           ) : (
             <button
               className="cray-secondary-button"
               onClick={resetFilters}
             >
-              Filtrləri sıfırla
+              {t("Filtrləri sıfırla")}
             </button>
           )}
 

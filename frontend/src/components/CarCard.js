@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useState } from 'react';
@@ -40,7 +41,7 @@ export default function CarCard({
           ) : (
             <div className="car-placeholder">
               <span>🚘</span>
-              <small>Şəkil mövcud deyil</small>
+              <small>{t("Şəkil mövcud deyil")}</small>
             </div>
           )}
 
@@ -51,7 +52,7 @@ export default function CarCard({
             className="nv-detail-trigger"
             onClick={() => setShowDetails(true)}
           >
-            Ətraflı bax ↗
+            {t("Ətraflı bax ↗")}
           </button>
 
         </div>
@@ -61,7 +62,7 @@ export default function CarCard({
           <h3>{car.title}</h3>
 
           <div className="expense-heading">
-            <span>Ümumi xərc</span>
+            <span>{t("Ümumi xərc")}</span>
             <span>{formatMoney(total)}</span>
           </div>
 
@@ -78,7 +79,7 @@ export default function CarCard({
 
                   <div>
                     <span>
-                      {expense.title || 'Digər xərc'}
+                      {expense.title || t("Digər xərc")}
                     </span>
 
                     <small style={{
@@ -103,7 +104,7 @@ export default function CarCard({
           ) : (
 
             <p className="no-expenses">
-              Hələ xərc qeydə alınmayıb.
+              {t("Hələ xərc qeydə alınmayıb.")}
             </p>
 
           )}
@@ -122,14 +123,14 @@ export default function CarCard({
                   type="button"
                   onClick={() => onEdit(car)}
                 >
-                  Redaktə
+                  {t("Redaktə")}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onDelete(car.id)}
                 >
-                  Sil
+                  {t("Sil")}
                 </button>
 
               </div>

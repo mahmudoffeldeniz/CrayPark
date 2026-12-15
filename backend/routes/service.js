@@ -244,16 +244,16 @@ function validateService(body) {
 
 module.exports = function registerServiceRoutes(
   app,
-  { loadData, saveData, authRequired }
+  { loadData, saveWithUndo, authRequired }
 ) {
 
   // =====================================
   // GET ALL SERVICE RECORDS
   // =====================================
 
-  app.get("/api/service", authRequired, (req, res) => {
+  app.get("/api/service", authRequired, async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const records = (data.serviceRecords ?? [])
       .filter(
@@ -273,9 +273,9 @@ module.exports = function registerServiceRoutes(
   // GET SINGLE SERVICE RECORD
   // =====================================
 
-  app.get("/api/service/:id", authRequired, (req, res) => {
+  app.get("/api/service/:id", authRequired, async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const record = (data.serviceRecords ?? []).find(
       item =>
@@ -298,9 +298,9 @@ module.exports = function registerServiceRoutes(
   // CREATE SERVICE RECORD
   // =====================================
 
-  app.post("/api/service", authRequired, (req, res) => {
+  app.post("/api/service", authRequired, async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const car = data.cars.find(
       item =>
@@ -344,7 +344,7 @@ module.exports = function registerServiceRoutes(
 
     data.serviceRecords.unshift(record);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "serviceRecords", record.id);
 
     res.status(201).json(record);
   });
@@ -353,9 +353,9 @@ module.exports = function registerServiceRoutes(
   // UPDATE SERVICE RECORD
   // =====================================
 
-  app.put("/api/service/:id", authRequired, (req, res) => {
+  app.put("/api/service/:id", authRequired, async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const record = (data.serviceRecords ?? []).find(
       item =>
@@ -397,7 +397,7 @@ module.exports = function registerServiceRoutes(
       }
     );
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "serviceRecords", record.id);
 
     res.json(record);
   });
@@ -406,9 +406,9 @@ module.exports = function registerServiceRoutes(
   // DELETE SERVICE RECORD
   // =====================================
 
-  app.delete("/api/service/:id", authRequired, (req, res) => {
+  app.delete("/api/service/:id", authRequired, async (req, res) => {
 
-    const data = loadData();
+    const data = await loadData();
 
     const records = data.serviceRecords ?? [];
 
@@ -428,7 +428,7 @@ module.exports = function registerServiceRoutes(
 
     data.serviceRecords = records;
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "serviceRecords", req.params.id);
 
     res.json({
       message: "Servis qeydi uğurla silindi",

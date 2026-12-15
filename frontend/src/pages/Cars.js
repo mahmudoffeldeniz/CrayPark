@@ -1,3 +1,4 @@
+import { t, countLabel, locale } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useState } from "react";
@@ -68,9 +69,9 @@ export default function Cars({
 
   const filteredCars = cars.filter(car =>
     String(car.title || "")
-      .toLocaleLowerCase("az-AZ")
+      .toLocaleLowerCase(locale())
       .includes(
-        query.trim().toLocaleLowerCase("az-AZ")
+        query.trim().toLocaleLowerCase(locale())
       )
   );
 
@@ -89,17 +90,17 @@ export default function Cars({
 
   const stats = [
     {
-      label: "Ümumi avtomobillər",
+      label: t("Ümumi avtomobillər"),
       value: cars.length,
       icon: CarFront,
     },
     {
-      label: "Ümumi xərclər",
+      label: t("Ümumi xərclər"),
       value: formatMoney(totalExpenses),
       icon: Wallet,
     },
     {
-      label: "Xərc qeydləri",
+      label: t("Xərc qeydləri"),
       value: expenseCount,
       icon: List,
     },
@@ -113,13 +114,13 @@ export default function Cars({
       <div className="cray-page-heading">
         <div>
           <span className="cray-eyebrow">
-            FLEET MANAGEMENT
+            {t("FLEET MANAGEMENT")}
           </span>
 
-          <h1>Avtomobillər</h1>
+          <h1>{t("Avtomobillər")}</h1>
 
           <p>
-            Avtomobil parkının idarə edilməsi
+            {t("Avtomobil parkının idarə edilməsi")}
           </p>
         </div>
 
@@ -130,7 +131,7 @@ export default function Cars({
             onClick={onAdd}
           >
             <Plus size={20} />
-            Avtomobil əlavə et
+            {t("Avtomobil əlavə et")}
           </button>
         )}
       </div>
@@ -173,8 +174,8 @@ export default function Cars({
 
           <input
             type="search"
-            aria-label="Avtomobil axtar"
-            placeholder="Avtomobil axtar..."
+            aria-label={t("Avtomobil axtar")}
+            placeholder={t("Avtomobil axtar...")}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -184,20 +185,19 @@ export default function Cars({
         <span className="cp-cars-count">
           {loading || fetchError
             ? "—"
-            : filteredCars.length
-          } avtomobil
+            : countLabel("avtomobil", filteredCars.length)}
         </span>
 
         <div
           className="cp-view-switch"
           role="group"
-          aria-label="Görünüş seçimi"
+          aria-label={t("Görünüş seçimi")}
         >
 
           <button
             type="button"
-            title="Cədvəl görünüşü"
-            aria-label="Cədvəl görünüşü"
+            title={t("Cədvəl görünüşü")}
+            aria-label={t("Cədvəl görünüşü")}
             aria-pressed={view === "list"}
             className={
               view === "list" ? "active" : ""
@@ -209,8 +209,8 @@ export default function Cars({
 
           <button
             type="button"
-            title="Kart görünüşü"
-            aria-label="Kart görünüşü"
+            title={t("Kart görünüşü")}
+            aria-label={t("Kart görünüşü")}
             aria-pressed={view === "grid"}
             className={
               view === "grid" ? "active" : ""
@@ -236,14 +236,14 @@ export default function Cars({
 
             <h3>
               {query.trim()
-                ? "Nəticə tapılmadı"
-                : "Avtomobil mövcud deyil"}
+                ? t("Nəticə tapılmadı")
+                : t("Avtomobil mövcud deyil")}
             </h3>
 
             <p>
               {query.trim()
-                ? "Başqa ad ilə axtarın."
-                : "Avtomobil siyahısı hazırda boşdur."}
+                ? t("Başqa ad ilə axtarın.")
+                : t("Avtomobil siyahısı hazırda boşdur.")}
             </p>
 
           </div>
@@ -291,11 +291,11 @@ export default function Cars({
 
                   <tr>
                     <th>№</th>
-                    <th>Avtomobil</th>
-                    <th>Əlavə edilmə tarixi</th>
-                    <th>Xərc sayı</th>
-                    <th>Ümumi xərc</th>
-                    <th>Əməliyyatlar</th>
+                    <th>{t("Avtomobil")}</th>
+                    <th>{t("Əlavə edilmə tarixi")}</th>
+                    <th>{t("Xərc sayı")}</th>
+                    <th>{t("Ümumi xərc")}</th>
+                    <th>{t("Əməliyyatlar")}</th>
                   </tr>
 
                 </thead>
@@ -370,8 +370,8 @@ export default function Cars({
 
                             <button
                               type="button"
-                              title="Ətraflı bax"
-                              aria-label="Ətraflı bax"
+                              title={t("Ətraflı bax")}
+                              aria-label={t("Ətraflı bax")}
                               onClick={() =>
                                 setSelectedId(car.id)
                               }
@@ -386,8 +386,8 @@ export default function Cars({
                                 <button
                                   type="button"
                                   className="cp-edit"
-                                  title="Redaktə et"
-                                  aria-label="Redaktə et"
+                                  title={t("Redaktə et")}
+                                  aria-label={t("Redaktə et")}
                                   onClick={() => onEdit(car)}
                                 >
                                   <Pencil size={17} />
@@ -396,8 +396,8 @@ export default function Cars({
                                 <button
                                   type="button"
                                   className="cp-delete"
-                                  title="Sil"
-                                  aria-label="Sil"
+                                  title={t("Sil")}
+                                  aria-label={t("Sil")}
                                   onClick={() =>
                                     onDelete(car.id)
                                   }

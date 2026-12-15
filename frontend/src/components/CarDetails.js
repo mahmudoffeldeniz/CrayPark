@@ -1,3 +1,4 @@
+import { t, countLabel, locale } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ export function parseExpenses(value) {
 }
 
 export function formatMoney(value) {
-  return new Intl.NumberFormat('az-AZ', {
+  return new Intl.NumberFormat(locale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(Number(value) || 0) + ' AZN';
@@ -37,9 +38,9 @@ function getDate(value) {
 export function formatDate(value) {
   const date = getDate(value);
 
-  if (!date) return 'Tarix qeyd edilməyib';
+  if (!date) return t("Tarix qeyd edilməyib");
 
-  return date.toLocaleDateString('az-AZ', {
+  return date.toLocaleDateString(locale(), {
     timeZone: TIME_ZONE,
     day: '2-digit',
     month: '2-digit',
@@ -51,10 +52,10 @@ function formatTime(value) {
   const date = getDate(value);
 
   if (!date || /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return 'Saat qeyd edilməyib';
+    return t("Saat qeyd edilməyib");
   }
 
-  return date.toLocaleTimeString('az-AZ', {
+  return date.toLocaleTimeString(locale(), {
     timeZone: TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
@@ -97,7 +98,7 @@ function getMonthLabel(monthKey) {
 
   const [year, month] = monthKey.split('-').map(Number);
 
-  return new Intl.DateTimeFormat('az-AZ', {
+  return new Intl.DateTimeFormat(locale(), {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC'
@@ -188,14 +189,14 @@ export default function CarDetails({ car, onClose }) {
 
         <div>
           <strong>CRAY PARK</strong>
-          <small>VEHICLE DETAILS</small>
+          <small>{t("VEHICLE DETAILS")}</small>
         </div>
 
         <button
           type="button"
           className="nv-details-close"
           onClick={onClose}
-          aria-label="Pəncərəni bağla"
+          aria-label={t("Pəncərəni bağla")}
         >
           ×
         </button>
@@ -217,11 +218,11 @@ export default function CarDetails({ car, onClose }) {
                 }}
               />
             ) : (
-              <span>Şəkil mövcud deyil</span>
+              <span>{t("Şəkil mövcud deyil")}</span>
             )}
 
             <div className="nv-details-image-overlay">
-              CRAY PARK COLLECTION
+              {t("CRAY PARK COLLECTION")}
             </div>
 
           </div>
@@ -229,7 +230,7 @@ export default function CarDetails({ car, onClose }) {
           <div className="nv-details-info">
 
             <span className="nv-details-eyebrow">
-              AUTOMOTIVE MANAGEMENT
+              {t("AUTOMOTIVE MANAGEMENT")}
             </span>
 
             <h1 id="nv-details-title">
@@ -237,19 +238,18 @@ export default function CarDetails({ car, onClose }) {
             </h1>
 
             <p>
-              Avtomobil haqqında məlumat və bütün
-              xərclərin tarixçəsi.
+              {t("Avtomobil haqqında məlumat və bütün xərclərin tarixçəsi.")}
             </p>
 
             <div className="nv-details-meta">
-              <span>Sistemə əlavə edilib</span>
+              <span>{t("Sistemə əlavə edilib")}</span>
               <strong>{formatDate(car.createdAt)}</strong>
               <small>{formatTime(car.createdAt)}</small>
             </div>
 
             <div className="nv-details-meta">
-              <span>Qeydə alınmış xərclər</span>
-              <strong>{expenses.length} xərc</strong>
+              <span>{t("Qeydə alınmış xərclər")}</span>
+              <strong>{countLabel("xərc", expenses.length)}</strong>
             </div>
 
           </div>
@@ -261,13 +261,13 @@ export default function CarDetails({ car, onClose }) {
         <div className="nv-details-stats">
 
           <div className="nv-stat-card">
-            <span>Ümumi xərc</span>
+            <span>{t("Ümumi xərc")}</span>
             <strong>{formatMoney(getTotal(expenses))}</strong>
-            <small>Bütün dövrlər üzrə</small>
+            <small>{t("Bütün dövrlər üzrə")}</small>
           </div>
 
           <div className="nv-stat-card">
-            <span>Bu ay</span>
+            <span>{t("Bu ay")}</span>
             <strong>
               {formatMoney(getTotal(currentExpenses))}
             </strong>
@@ -275,7 +275,7 @@ export default function CarDetails({ car, onClose }) {
           </div>
 
           <div className="nv-stat-card">
-            <span>Keçən ay</span>
+            <span>{t("Keçən ay")}</span>
             <strong>
               {formatMoney(getTotal(previousExpenses))}
             </strong>
@@ -292,10 +292,10 @@ export default function CarDetails({ car, onClose }) {
 
             <div>
               <span className="nv-details-eyebrow">
-                EXPENSE HISTORY
+                {t("EXPENSE HISTORY")}
               </span>
 
-              <h2>Xərclərin tarixçəsi</h2>
+              <h2>{t("Xərclərin tarixçəsi")}</h2>
             </div>
 
             <div className="nv-history-total">
@@ -307,10 +307,10 @@ export default function CarDetails({ car, onClose }) {
           <div className="nv-period-filters">
 
             {[
-              ['current', 'Bu ay'],
-              ['previous', 'Keçən ay'],
-              ['custom', 'Ay seç'],
-              ['all', 'Hamısı']
+              ['current', t("Bu ay")],
+              ['previous', t("Keçən ay")],
+              ['custom', t("Ay seç")],
+              ['all', t("Hamısı")]
             ].map(([value, label]) => (
               <button
                 key={value}
@@ -328,7 +328,7 @@ export default function CarDetails({ car, onClose }) {
           {period === 'custom' && (
             <select
               className="nv-month-select"
-              aria-label="Xərclərin ayını seç"
+              aria-label={t("Xərclərin ayını seç")}
               value={selectedMonth || currentMonth}
               onChange={e => setSelectedMonth(e.target.value)}
             >
@@ -343,11 +343,11 @@ export default function CarDetails({ car, onClose }) {
           <div className="nv-history-caption">
             <span>
               {period === 'all'
-                ? 'Bütün xərclər'
+                ? t("Bütün xərclər")
                 : getMonthLabel(activeMonth)}
             </span>
 
-            <span>{filteredExpenses.length} xərc</span>
+            <span>{countLabel("xərc", filteredExpenses.length)}</span>
           </div>
 
           <div className="nv-history-list">
@@ -378,7 +378,7 @@ export default function CarDetails({ car, onClose }) {
                 <div className="nv-history-item-info">
 
                   <strong>
-                    {expense.title || 'Digər xərc'}
+                    {expense.title || t("Digər xərc")}
                   </strong>
 
                   <div className="nv-expense-datetime">
@@ -403,9 +403,9 @@ export default function CarDetails({ car, onClose }) {
             {filteredExpenses.length === 0 && (
               <div className="nv-history-empty">
                 <span>◇</span>
-                <h3>Xərc mövcud deyil</h3>
+                <h3>{t("Xərc mövcud deyil")}</h3>
                 <p>
-                  Seçilmiş dövr üzrə xərc qeydə alınmayıb.
+                  {t("Seçilmiş dövr üzrə xərc qeydə alınmayıb.")}
                 </p>
               </div>
             )}
@@ -413,7 +413,7 @@ export default function CarDetails({ car, onClose }) {
           </div>
 
           <p className="nv-history-timezone">
-            Göstərilən tarix və saatlar Bakı vaxtı ilədir.
+            {t("Göstərilən tarix və saatlar Bakı vaxtı ilədir.")}
           </p>
 
         </section>

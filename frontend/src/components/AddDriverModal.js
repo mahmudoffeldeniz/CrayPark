@@ -1,3 +1,5 @@
+import { validationHandler, Notice } from "./Feedback";
+import { t } from "../i18n";
 
 import React, { useEffect, useRef, useState } from "react";
 import { X, UserPlus, Save } from "lucide-react";
@@ -113,10 +115,10 @@ export default function AddDriverModal({
 
           <h2 id="cp-driver-modal-title">
             {readOnly
-              ? "Sürücü məlumatları"
+              ? t("Sürücü məlumatları")
               : initial
-                ? "Sürücünü redaktə et"
-                : "Yeni sürücü əlavə et"}
+                ? t("Sürücünü redaktə et")
+                : t("Yeni sürücü əlavə et")}
           </h2>
 
         </div>
@@ -126,7 +128,7 @@ export default function AddDriverModal({
           className="cp-driver-close"
           onClick={onClose}
           disabled={saving}
-          aria-label="Bağla"
+          aria-label={t("Bağla")}
         >
           <X size={22} />
         </button>
@@ -135,46 +137,42 @@ export default function AddDriverModal({
 
       {/* FORM */}
 
-      <form onSubmit={handleSubmit}>
+      <form onInvalid={validationHandler(setError)} onSubmit={handleSubmit}>
 
         <div className="cp-driver-modal-body">
 
-          {error && (
-            <div className="cp-driver-error">
-              {error}
-            </div>
-          )}
+          {error && <Notice>{t(error)}</Notice>}
 
           <fieldset disabled={readOnly || saving}>
 
             <div className="cp-driver-form-grid">
 
               <label className="cp-driver-field">
-                <span>Ad *</span>
+                <span>{t("Ad *")}</span>
 
                 <input
                   name="firstName"
                   value={form.firstName}
                   onChange={handleChange}
-                  placeholder="Sürücünün adı"
+                  placeholder={t("Sürücünün adı")}
                   required
                 />
               </label>
 
               <label className="cp-driver-field">
-                <span>Soyad *</span>
+                <span>{t("Soyad *")}</span>
 
                 <input
                   name="lastName"
                   value={form.lastName}
                   onChange={handleChange}
-                  placeholder="Sürücünün soyadı"
+                  placeholder={t("Sürücünün soyadı")}
                   required
                 />
               </label>
 
               <label className="cp-driver-field">
-                <span>Telefon nömrəsi *</span>
+                <span>{t("Telefon nömrəsi *")}</span>
 
                 <input
                   type="tel"
@@ -187,7 +185,7 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Şəxsiyyət vəsiqəsi</span>
+                <span>{t("Şəxsiyyət vəsiqəsi")}</span>
 
                 <input
                   name="identityNumber"
@@ -198,18 +196,18 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Sürücülük vəsiqəsi</span>
+                <span>{t("Sürücülük vəsiqəsi")}</span>
 
                 <input
                   name="licenseNumber"
                   value={form.licenseNumber}
                   onChange={handleChange}
-                  placeholder="Vəsiqə nömrəsi"
+                  placeholder={t("Vəsiqə nömrəsi")}
                 />
               </label>
 
               <label className="cp-driver-field">
-                <span>Sürücülük kateqoriyası</span>
+                <span>{t("Sürücülük kateqoriyası")}</span>
 
                 <input
                   name="licenseCategory"
@@ -220,7 +218,7 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>İşə başlama tarixi</span>
+                <span>{t("İşə başlama tarixi")}</span>
 
                 <input
                   type="date"
@@ -231,7 +229,7 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Gündəlik plan (AZN)</span>
+                <span>{t("Gündəlik plan (AZN)")}</span>
 
                 <input
                   type="number"
@@ -245,7 +243,7 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Avtomobil</span>
+                <span>{t("Avtomobil")}</span>
 
                 <select
                   name="carId"
@@ -254,7 +252,7 @@ export default function AddDriverModal({
                 >
 
                   <option value="">
-                    Avtomobil seçilməyib
+                    {t("Avtomobil seçilməyib")}
                   </option>
 
                   {cars.map(car => (
@@ -270,7 +268,7 @@ export default function AddDriverModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Status</span>
+                <span>{t("Status")}</span>
 
                 <select
                   name="status"
@@ -278,11 +276,11 @@ export default function AddDriverModal({
                   onChange={handleChange}
                 >
                   <option value="active">
-                    Aktiv
+                    {t("Aktiv")}
                   </option>
 
                   <option value="passive">
-                    Passiv
+                    {t("Passiv")}
                   </option>
                 </select>
               </label>
@@ -291,14 +289,14 @@ export default function AddDriverModal({
 
             <label className="cp-driver-field cp-driver-notes">
 
-              <span>Əlavə qeydlər</span>
+              <span>{t("Əlavə qeydlər")}</span>
 
               <textarea
                 name="notes"
                 rows={4}
                 value={form.notes}
                 onChange={handleChange}
-                placeholder="Sürücü haqqında qeydlər..."
+                placeholder={t("Sürücü haqqında qeydlər...")}
               />
 
             </label>
@@ -317,7 +315,7 @@ export default function AddDriverModal({
             onClick={onClose}
             disabled={saving}
           >
-            Bağla
+            {t("Bağla")}
           </button>
 
           {!readOnly && (
@@ -329,8 +327,8 @@ export default function AddDriverModal({
               <Save size={18} />
 
               {saving
-                ? "Yadda saxlanılır..."
-                : "Yadda saxla"}
+                ? t("Yadda saxlanılır...")
+                : t("Yadda saxla")}
             </button>
           )}
 

@@ -1,3 +1,5 @@
+import { useFeedback } from "../components/Feedback";
+import { t, countLabel, locale, amount } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useState } from "react";
@@ -38,7 +40,7 @@ export default function Drivers({
   const [status, setStatus] = useState("all");
 
   const [modal, setModal] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const { confirmDelete, notify, revision } = useFeedback();
   const [reload, setReload] = useState(0);
 
   const userId = user?.id;
@@ -95,13 +97,13 @@ export default function Drivers({
 
     return () => controller.abort();
 
-  }, [token, userId, reload]);
+  }, [token, userId, reload, revision]);
 
   // SAVE DRIVER
 
   const handleSave = async form => {
     if (!userId || !token) {
-      throw new Error("Giriş tələb olunur");
+      throw new Error(t("Giriş tələb olunur"));
     }
 
     const editingId = modal?.driver?.id;
@@ -127,39 +129,32 @@ export default function Drivers({
           )
         : [res.data, ...prev]
     );
+    notify(editingId ? "Dəyişikliklər yadda saxlanıldı." : "Sürücü əlavə edildi.", {
+      response: res, detail: `${res.data.firstName} ${res.data.lastName}`,
+    });
   };
 
   // DELETE DRIVER
 
-  const handleDelete = async driver => {
-    if (!userId || !token || deleting) return;
+  const handleDelete = driver => {
+    if (!userId || !token) return;
+    confirmDelete({
+      title: "Sürücü silinsin?",
+      detail: `${driver.firstName} ${driver.lastName}`,
+      success: "Sürücü silindi.",
+      failure: "Sürücünü silmək mümkün olmadı.",
+      onDelete: async () => {
+        const response = await axios.delete(
+          `${API_URL}/${driver.id}`,
+          authConfig
+        );
 
-    const confirmed = window.confirm(
-      `${driver.firstName} ${driver.lastName} adlı sürücünü silmək istəyirsiniz?`
-    );
-
-    if (!confirmed) return;
-
-    setDeleting(driver.id);
-    setError("");
-
-    try {
-      await axios.delete(
-        `${API_URL}/${driver.id}`,
-        authConfig
-      );
-
-      setDrivers(prev =>
-        prev.filter(item => item.id !== driver.id)
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Sürücünü silmək mümkün olmadı."
-      );
-    } finally {
-      setDeleting(null);
-    }
+        setDrivers(prev =>
+          prev.filter(item => item.id !== driver.id)
+        );
+        return response;
+      },
+    });
   };
 
   // SEARCH AND FILTER
@@ -171,10 +166,10 @@ export default function Drivers({
       driver.phone,
     ]
       .join(" ")
-      .toLocaleLowerCase("az-AZ");
+      .toLocaleLowerCase(locale());
 
     const matchesSearch = searchText.includes(
-      query.trim().toLocaleLowerCase("az-AZ")
+      query.trim().toLocaleLowerCase(locale())
     );
 
     const matchesStatus =
@@ -188,13 +183,13 @@ export default function Drivers({
 
   const stats = [
     {
-      title: "Ümumi sürücülər",
+      title: t("Ümumi sürücülər"),
       value: drivers.length,
       icon: Users,
       color: "gold",
     },
     {
-      title: "Aktiv sürücülər",
+      title: t("Aktiv sürücülər"),
       value: drivers.filter(
         d => d.status === "active"
       ).length,
@@ -202,7 +197,7 @@ export default function Drivers({
       color: "green",
     },
     {
-      title: "Passiv sürücülər",
+      title: t("Passiv sürücülər"),
       value: drivers.filter(
         d => d.status === "passive"
       ).length,
@@ -226,10 +221,10 @@ export default function Drivers({
         <div className="cray-page-heading">
           <div>
             <span className="cray-eyebrow">
-              DRIVER MANAGEMENT
+              {t("DRIVER MANAGEMENT")}
             </span>
 
-            <h1>Sürücülər</h1>
+            <h1>{t("Sürücülər")}</h1>
           </div>
         </div>
 
@@ -239,18 +234,17 @@ export default function Drivers({
             <LockKeyhole size={42} />
           </div>
 
-          <h2>Giriş tələb olunur</h2>
+          <h2>{t("Giriş tələb olunur")}</h2>
 
           <p>
-            Sürücü məlumatlarına baxmaq üçün
-            sistemə daxil olun.
+            {t("Sürücü məlumatlarına baxmaq üçün sistemə daxil olun.")}
           </p>
 
           <button
             className="cray-primary-button"
             onClick={onLogin}
           >
-            Daxil ol
+            {t("Daxil ol")}
           </button>
 
         </div>
@@ -268,13 +262,13 @@ export default function Drivers({
 
         <div>
           <span className="cray-eyebrow">
-            DRIVER MANAGEMENT
+            {t("DRIVER MANAGEMENT")}
           </span>
 
-          <h1>Sürücülər</h1>
+          <h1>{t("Sürücülər")}</h1>
 
           <p>
-            Sürücüləri və avtomobil təyinatlarını idarə edin.
+            {t("Sürücüləri və avtomobil təyinatlarını idarə edin.")}
           </p>
         </div>
 
@@ -290,7 +284,7 @@ export default function Drivers({
           }
         >
           <UserPlus size={20} />
-          Sürücü əlavə et
+          {t("Sürücü əlavə et")}
         </button>
 
       </div>
@@ -332,8 +326,8 @@ export default function Drivers({
 
           <input
             type="search"
-            placeholder="Ad, soyad və ya telefon axtar..."
-            aria-label="Sürücü axtar"
+            placeholder={t("Ad, soyad və ya telefon axtar...")}
+            aria-label={t("Sürücü axtar")}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -341,25 +335,25 @@ export default function Drivers({
 
         <select
           className="cp-driver-filter"
-          aria-label="Status filtri"
+          aria-label={t("Status filtri")}
           value={status}
           onChange={e => setStatus(e.target.value)}
         >
           <option value="all">
-            Bütün statuslar
+            {t("Bütün statuslar")}
           </option>
 
           <option value="active">
-            Aktiv
+            {t("Aktiv")}
           </option>
 
           <option value="passive">
-            Passiv
+            {t("Passiv")}
           </option>
         </select>
 
         <span className="cp-driver-count">
-          {filteredDrivers.length} sürücü
+          {countLabel("sürücü", filteredDrivers.length)}
         </span>
 
       </div>
@@ -368,7 +362,7 @@ export default function Drivers({
 
       {loading && (
         <div className="cray-loading">
-          Sürücülər yüklənir...
+          {t("Sürücülər yüklənir...")}
         </div>
       )}
 
@@ -376,10 +370,10 @@ export default function Drivers({
 
       {error && (
         <div className="cray-error" role="alert">
-          <span>{error}</span>
+          <span>{t(error)}</span>
 
           <button onClick={() => setReload(n => n + 1)}>
-            Yenidən yoxla
+            {t("Yenidən yoxla")}
           </button>
         </div>
       )}
@@ -397,12 +391,12 @@ export default function Drivers({
               <thead>
                 <tr>
                   <th>№</th>
-                  <th>Sürücü</th>
-                  <th>Telefon</th>
-                  <th>Avtomobil</th>
-                  <th>Gündəlik plan</th>
-                  <th>Status</th>
-                  <th>Əməliyyatlar</th>
+                  <th>{t("Sürücü")}</th>
+                  <th>{t("Telefon")}</th>
+                  <th>{t("Avtomobil")}</th>
+                  <th>{t("Gündəlik plan")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Əməliyyatlar")}</th>
                 </tr>
               </thead>
 
@@ -417,7 +411,7 @@ export default function Drivers({
                   const initials = (
                     (driver.firstName?.[0] || "") +
                     (driver.lastName?.[0] || "")
-                  ).toLocaleUpperCase("az-AZ");
+                  ).toLocaleUpperCase(locale());
 
                   return (
 
@@ -439,7 +433,7 @@ export default function Drivers({
                             </strong>
 
                             <small>
-                              Sürücü
+                              {t("Sürücü")}
                             </small>
                           </div>
 
@@ -459,14 +453,12 @@ export default function Drivers({
                           <CarFront size={17} />
 
                           {assignedCar?.title ||
-                            "Təyin edilməyib"}
+                            t("Təyin edilməyib")}
                         </div>
                       </td>
 
                       <td className="cray-money">
-                        {Number(
-                          driver.dailyPlan || 0
-                        ).toFixed(2)} AZN
+                        {amount(driver.dailyPlan)} AZN
                       </td>
 
                       <td>
@@ -480,8 +472,8 @@ export default function Drivers({
                           <span />
 
                           {driver.status === "active"
-                            ? "Aktiv"
-                            : "Passiv"}
+                            ? t("Aktiv")
+                            : t("Passiv")}
                         </span>
                       </td>
 
@@ -491,8 +483,8 @@ export default function Drivers({
 
                           <button
                             type="button"
-                            title="Ətraflı bax"
-                            aria-label="Ətraflı bax"
+                            title={t("Ətraflı bax")}
+                            aria-label={t("Ətraflı bax")}
                             onClick={() =>
                               setModal({
                                 mode: "view",
@@ -505,8 +497,8 @@ export default function Drivers({
 
                           <button
                             type="button"
-                            title="Redaktə et"
-                            aria-label="Redaktə et"
+                            title={t("Redaktə et")}
+                            aria-label={t("Redaktə et")}
                             className="edit"
                             onClick={() =>
                               setModal({
@@ -520,10 +512,9 @@ export default function Drivers({
 
                           <button
                             type="button"
-                            title="Sürücünü sil"
-                            aria-label="Sürücünü sil"
+                            title={t("Sürücünü sil")}
+                            aria-label={t("Sürücünü sil")}
                             className="delete"
-                            disabled={Boolean(deleting)}
                             onClick={() =>
                               handleDelete(driver)
                             }
@@ -562,14 +553,14 @@ export default function Drivers({
 
             <h3>
               {drivers.length === 0
-                ? "Sürücü mövcud deyil"
-                : "Nəticə tapılmadı"}
+                ? t("Sürücü mövcud deyil")
+                : t("Nəticə tapılmadı")}
             </h3>
 
             <p>
               {drivers.length === 0
-                ? "İlk sürücünü sistemə əlavə edin."
-                : "Axtarış və ya filtri dəyişdirin."}
+                ? t("İlk sürücünü sistemə əlavə edin.")
+                : t("Axtarış və ya filtri dəyişdirin.")}
             </p>
 
             {drivers.length === 0 && (
@@ -583,7 +574,7 @@ export default function Drivers({
                 }
               >
                 <UserPlus size={18} />
-                Sürücü əlavə et
+                {t("Sürücü əlavə et")}
               </button>
             )}
 

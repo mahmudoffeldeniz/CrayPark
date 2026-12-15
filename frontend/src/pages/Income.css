@@ -23,16 +23,12 @@
 
   padding: 25px;
 
-  background: linear-gradient(
-    125deg,
-    #252117,
-    #15161b 70%
-  );
+  background: var(--cray-surface);
 
-  border: 1px solid #493c28;
+  border: 1px solid var(--cray-border);
   border-radius: 12px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-income-overview-item > svg {
@@ -42,7 +38,7 @@
 .cp-income-overview-item span {
   display: block;
 
-  color: #a4a6af;
+  color: var(--cray-muted);
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -50,7 +46,7 @@
 .cp-income-overview-item strong {
   display: block;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
   font-size: clamp(20px, 3vw, 30px);
   font-weight: 700;
 }
@@ -71,33 +67,33 @@
 
 .cp-income-stat-icon.gold {
   background: rgba(212, 173, 96, 0.1);
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-income-stat-icon.green {
   background: rgba(69, 197, 139, 0.1);
-  color: #45c58b;
+  color: var(--cray-success);
 }
 
 .cp-income-stat-icon.red {
   background: rgba(239, 146, 146, 0.1);
-  color: #ef9292;
+  color: var(--cray-danger);
 }
 
 .cp-income-stat-icon.blue {
   background: rgba(103, 154, 245, 0.1);
-  color: #679af5;
+  color: var(--cray-blue);
 }
 
 /* MONEY COLORS */
 
 .cp-income-green {
-  color: #45c58b !important;
+  color: var(--cray-success) !important;
   font-weight: 600;
 }
 
 .cp-income-debt {
-  color: #ef9292 !important;
+  color: var(--cray-danger) !important;
   font-weight: 600;
 }
 
@@ -111,14 +107,14 @@
   min-height: 44px;
   padding: 8px 12px;
 
-  background: #101116;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 8px;
 }
 
 .cp-income-date-filter span {
   font-size: 12px;
-  color: #92949e;
+  color: var(--cray-muted);
 }
 
 .cp-income-date-filter input {
@@ -129,8 +125,7 @@
   outline: none;
 
   font-size: 13px;
-  color: #c1c3c9;
-  color-scheme: dark;
+  color: var(--cray-text);
 }
 
 .cp-income-date-filter:focus-within {
@@ -148,11 +143,11 @@
   padding: 17px;
   margin-bottom: 20px;
 
-  background: #252117;
-  border: 1px solid #493c28;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 9px;
 
-  color: #d4ad60;
+  color: var(--cray-gold);
   font-size: 13px;
 }
 
@@ -178,7 +173,7 @@
 }
 
 .cp-income-table td strong {
-  color: #f3f3f5;
+  color: var(--cray-text);
   font-size: 13px;
 }
 
@@ -207,17 +202,17 @@
 
 .cp-income-status.paid {
   background: rgba(69, 197, 139, 0.1);
-  color: #45c58b;
+  color: var(--cray-success);
 }
 
 .cp-income-status.partial {
   background: rgba(212, 173, 96, 0.1);
-  color: #d4ad60;
+  color: var(--cray-gold);
 }
 
 .cp-income-status.unpaid {
   background: rgba(239, 146, 146, 0.1);
-  color: #ef9292;
+  color: var(--cray-danger);
 }
 
 /* MODAL CALCULATIONS */
@@ -230,15 +225,15 @@
   margin-top: 22px;
   padding: 18px;
 
-  background: #101116;
-  border: 1px solid #303138;
+  background: var(--cray-surface);
+  border: 1px solid var(--cray-border);
   border-radius: 9px;
 }
 
 .cp-income-calculation span {
   display: block;
 
-  color: #92949e;
+  color: var(--cray-muted);
   font-size: 12px;
   margin-bottom: 8px;
 }
@@ -249,7 +244,7 @@
 }
 
 .cp-driver-modal input[readonly] {
-  background: #1c1d23;
+  background: var(--cray-hover);
   cursor: default;
 }
 

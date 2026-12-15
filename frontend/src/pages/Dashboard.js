@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 
 import React from "react";
 
@@ -18,6 +19,11 @@ import {
 } from "../components/CarDetails";
 
 import "./Dashboard.css";
+
+const monthLabels = [
+  "Yan", "Fev", "Mar", "Apr", "May", "İyn",
+  "İyl", "Avq", "Sen", "Okt", "Noy", "Dek",
+];
 
 function getMonthKey(value) {
   if (!value) return "";
@@ -95,10 +101,7 @@ export default function Dashboard({
 
       const key = date.toISOString().slice(0, 7);
 
-      const label = date.toLocaleDateString("az-AZ", {
-        month: "short",
-        timeZone: "UTC",
-      });
+      const label = monthLabels[date.getUTCMonth()];
 
       const amount = expenses
         .filter(
@@ -137,30 +140,30 @@ export default function Dashboard({
 
   const stats = [
     {
-      title: "Ümumi avtomobillər",
+      title: t("Ümumi avtomobillər"),
       value: cars.length,
-      description: "Avtomobil parkı",
+      description: t("Avtomobil parkı"),
       icon: CarFront,
       color: "gold",
     },
     {
-      title: "Ümumi xərclər",
+      title: t("Ümumi xərclər"),
       value: formatMoney(totalExpenses),
-      description: "Bütün dövrlər üzrə",
+      description: t("Bütün dövrlər üzrə"),
       icon: Wallet,
       color: "green",
     },
     {
-      title: "Bu ayın xərcləri",
+      title: t("Bu ayın xərcləri"),
       value: formatMoney(monthTotal),
-      description: "Cari ay üzrə",
+      description: t("Cari ay üzrə"),
       icon: CalendarDays,
       color: "blue",
     },
     {
-      title: "Xərc qeydləri",
+      title: t("Xərc qeydləri"),
       value: expenses.length,
-      description: "Bütün əməliyyatlar",
+      description: t("Bütün əməliyyatlar"),
       icon: Receipt,
       color: "purple",
     },
@@ -175,14 +178,13 @@ export default function Dashboard({
 
         <div>
           <span className="cray-eyebrow">
-            CRAY PARK MANAGEMENT
+            {t("CRAY PARK MANAGEMENT")}
           </span>
 
-          <h1>Dashboard</h1>
+          <h1>{t("Dashboard")}</h1>
 
           <p>
-            Avtomobil parkının maliyyə və idarəetmə
-            göstəriciləri.
+            {t("Avtomobil parkının maliyyə və idarəetmə göstəriciləri.")}
           </p>
         </div>
 
@@ -193,7 +195,7 @@ export default function Dashboard({
             onClick={onAdd}
           >
             <Plus size={20} />
-            Avtomobil əlavə et
+            {t("Avtomobil əlavə et")}
           </button>
         )}
 
@@ -249,8 +251,8 @@ export default function Dashboard({
             <div className="cp-dashboard-panel-header">
 
               <div>
-                <h2>Aylıq xərc statistikası</h2>
-                <p>Son 6 ay üzrə xərclər</p>
+                <h2>{t("Aylıq xərc statistikası")}</h2>
+                <p>{t("Son 6 ay üzrə xərclər")}</p>
               </div>
 
               <div className="cp-dashboard-panel-icon">
@@ -292,7 +294,7 @@ export default function Dashboard({
                   </div>
 
                   <div className="cp-chart-label">
-                    {item.label}
+                    {t(item.label)}
                   </div>
 
                 </div>
@@ -310,11 +312,10 @@ export default function Dashboard({
             <div className="cray-panel-heading">
 
               <div>
-                <h2>Son xərc əməliyyatları</h2>
+                <h2>{t("Son xərc əməliyyatları")}</h2>
 
                 <p>
-                  Avtomobillər üzrə son qeydə alınmış
-                  xərclər
+                  {t("Avtomobillər üzrə son qeydə alınmış xərclər")}
                 </p>
               </div>
 
@@ -323,7 +324,7 @@ export default function Dashboard({
                 className="cray-secondary-button cp-view-all"
                 onClick={() => onNavigate("cars")}
               >
-                Avtomobillər
+                {t("Avtomobillər")}
                 <ArrowRight size={16} />
               </button>
 
@@ -335,10 +336,10 @@ export default function Dashboard({
 
                 <thead>
                   <tr>
-                    <th>Avtomobil</th>
-                    <th>Xərc növü</th>
-                    <th>Tarix</th>
-                    <th>Məbləğ</th>
+                    <th>{t("Avtomobil")}</th>
+                    <th>{t("Xərc növü")}</th>
+                    <th>{t("Tarix")}</th>
+                    <th>{t("Məbləğ")}</th>
                   </tr>
                 </thead>
 
@@ -353,7 +354,7 @@ export default function Dashboard({
                       <td>{expense.carName}</td>
 
                       <td>
-                        {expense.title || "Digər xərc"}
+                        {expense.title || t("Digər xərc")}
                       </td>
 
                       <td>
@@ -374,7 +375,7 @@ export default function Dashboard({
 
               {recentExpenses.length === 0 && (
                 <div className="cp-dashboard-empty">
-                  Tarixi qeyd edilmiş xərc mövcud deyil.
+                  {t("Tarixi qeyd edilmiş xərc mövcud deyil.")}
                 </div>
               )}
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 170" fill="none">
+  <defs>
+    <linearGradient id="line" x2="1" y2=".5">
+      <stop stop-color="#a57943"/><stop offset=".5" stop-color="#ffdf99"/><stop offset="1" stop-color="#b88b52"/>
+    </linearGradient>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#e8bd78" stop-opacity=".26"/><stop offset=".7" stop-color="#132236"/><stop offset="1" stop-color="#091728"/>
+    </linearGradient>
+    <g id="wheel" stroke="#dfbd83">
+      <circle r="32" fill="#0b1829"/><circle r="24"/><circle r="20" opacity=".45"/><circle r="5"/>
+      <g id="spoke"><path d="M-4-4-6-23 1-6 6-23" stroke-width=".8"/></g>
+      <use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/>
+      <use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/>
+      <use href="#spoke" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <g stroke="#e5c793" stroke-width=".7" opacity=".28">
+    <path d="M0 141H535M28 109H516M100 32H383M125 13V157M416 23V157" stroke-dasharray="5 6"/>
+    <circle cx="125" cy="109" r="47"/><circle cx="416" cy="109" r="47"/>
+    <path d="M0 76H152M367 76H540M48 56H114M5 95H39M229 14V63"/>
+  </g>
+  <g stroke="url(#line)" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#body)" stroke-width="1.8" d="M45 89 59 82 54 71 88 69C145 54 168 31 237 31 289 31 311 46 356 71 418 73 463 80 488 94L496 106 493 119 501 125 455 126C457 62 376 57 376 126H165C166 58 84 62 85 124L54 117 43 101Z"/>
+    <path fill="#0d1c30" d="M130 72Q194 35 237 37C274 36 309 52 337 72L248 74 150 75Z"/>
+    <path d="M227 37 218 74M233 37 227 74M165 74 176 120 346 120Q360 102 343 75M166 84 334 83Q387 70 436 81M175 114Q237 104 356 109M179 90h16M60 82l37-2-18 10H46M487 94 448 89 466 100 492 103M494 110h-23l-8 10h27M328 73l-12-8h-14l4 7z"/>
+    <path stroke-width="2" d="M168 125H373M60 74h33M462 93l20 4"/>
+  </g>
+  <use href="#wheel" x="125" y="109"/><use href="#wheel" x="416" y="109"/>
+</svg>

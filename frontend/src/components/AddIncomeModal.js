@@ -1,3 +1,5 @@
+import { validationHandler, Notice } from "./Feedback";
+import { t, amount } from "../i18n";
 
 import React, { useEffect, useRef, useState } from "react";
 import { X, Wallet, Save } from "lucide-react";
@@ -129,8 +131,8 @@ export default function AddIncomeModal({
 
           <h2 id="income-modal-title">
             {initial
-              ? "Ödənişi redaktə et"
-              : "Yeni ödəniş əlavə et"}
+              ? t("Ödənişi redaktə et")
+              : t("Yeni ödəniş əlavə et")}
           </h2>
         </div>
 
@@ -139,27 +141,23 @@ export default function AddIncomeModal({
           className="cp-driver-close"
           onClick={onClose}
           disabled={saving}
-          aria-label="Bağla"
+          aria-label={t("Bağla")}
         >
           <X size={22} />
         </button>
       </div>
 
-      <form onSubmit={submit}>
+      <form onInvalid={validationHandler(setError)} onSubmit={submit}>
         <div className="cp-driver-modal-body">
 
-          {error && (
-            <div className="cp-driver-error" role="alert">
-              {error}
-            </div>
-          )}
+          {error && <Notice>{t(error)}</Notice>}
 
           <fieldset disabled={saving}>
 
             <div className="cp-driver-form-grid">
 
               <label className="cp-driver-field">
-                <span>Sürücü *</span>
+                <span>{t("Sürücü *")}</span>
 
                 {initial ? (
                   <input
@@ -174,7 +172,7 @@ export default function AddIncomeModal({
                     required
                   >
                     <option value="">
-                      Sürücü seçin
+                      {t("Sürücü seçin")}
                     </option>
 
                     {drivers.map(driver => (
@@ -184,7 +182,7 @@ export default function AddIncomeModal({
                       >
                         {driver.firstName} {driver.lastName}
                         {driver.status === "passive"
-                          ? " (Passiv)"
+                          ? t(" (Passiv)")
                           : ""}
                       </option>
                     ))}
@@ -193,20 +191,20 @@ export default function AddIncomeModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Avtomobil</span>
+                <span>{t("Avtomobil")}</span>
 
                 <input
                   value={
                     initial
                       ? initial.carName
-                      : assignedCar?.title || "Təyin edilməyib"
+                      : assignedCar?.title || t("Təyin edilməyib")
                   }
                   readOnly
                 />
               </label>
 
               <label className="cp-driver-field">
-                <span>Ödəniş tarixi *</span>
+                <span>{t("Ödəniş tarixi *")}</span>
 
                 <input
                   type="date"
@@ -221,7 +219,7 @@ export default function AddIncomeModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Gündəlik plan (AZN) *</span>
+                <span>{t("Gündəlik plan (AZN) *")}</span>
 
                 <input
                   type="number"
@@ -236,7 +234,7 @@ export default function AddIncomeModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Ödənilmiş məbləğ (AZN) *</span>
+                <span>{t("Ödənilmiş məbləğ (AZN) *")}</span>
 
                 <input
                   type="number"
@@ -252,11 +250,11 @@ export default function AddIncomeModal({
               </label>
 
               <label className="cp-driver-field">
-                <span>Qalıq borc (AZN)</span>
+                <span>{t("Qalıq borc (AZN)")}</span>
 
                 <input
                   className="cp-income-debt"
-                  value={debt.toFixed(2)}
+                  value={amount(debt)}
                   readOnly
                 />
               </label>
@@ -266,14 +264,14 @@ export default function AddIncomeModal({
             <div className="cp-income-calculation">
 
               <div>
-                <span>Artıq ödəniş</span>
+                <span>{t("Artıq ödəniş")}</span>
                 <strong className="cp-income-green">
-                  {overpayment.toFixed(2)} AZN
+                  {amount(overpayment)} AZN
                 </strong>
               </div>
 
               <div>
-                <span>Ödəniş statusu</span>
+                <span>{t("Ödəniş statusu")}</span>
 
                 <strong
                   className={
@@ -284,19 +282,19 @@ export default function AddIncomeModal({
                 >
                   {form.expectedAmount === "" ||
                    form.paidAmount === ""
-                    ? "Məbləğ daxil edin"
+                    ? t("Məbləğ daxil edin")
                     : paid >= expected
-                      ? "Tam ödənilib"
+                      ? t("Tam ödənilib")
                       : paid === 0
-                        ? "Ödənilməyib"
-                        : "Qismən ödənilib"}
+                        ? t("Ödənilməyib")
+                        : t("Qismən ödənilib")}
                 </strong>
               </div>
 
             </div>
 
             <label className="cp-driver-field cp-driver-notes">
-              <span>Əlavə qeydlər</span>
+              <span>{t("Əlavə qeydlər")}</span>
 
               <textarea
                 name="notes"
@@ -304,7 +302,7 @@ export default function AddIncomeModal({
                 maxLength={2000}
                 value={form.notes}
                 onChange={change}
-                placeholder="Ödəniş haqqında qeydlər..."
+                placeholder={t("Ödəniş haqqında qeydlər...")}
               />
             </label>
 
@@ -319,7 +317,7 @@ export default function AddIncomeModal({
             onClick={onClose}
             disabled={saving}
           >
-            Bağla
+            {t("Bağla")}
           </button>
 
           <button
@@ -329,8 +327,8 @@ export default function AddIncomeModal({
           >
             <Save size={18} />
             {saving
-              ? "Yadda saxlanılır..."
-              : "Yadda saxla"}
+              ? t("Yadda saxlanılır...")
+              : t("Yadda saxla")}
           </button>
 
         </div>

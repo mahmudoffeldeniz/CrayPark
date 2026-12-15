@@ -1,6 +1,8 @@
+import { validationHandler, Notice, useFeedback } from "../components/Feedback";
+import { t } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 import {
@@ -31,9 +33,15 @@ export default function Settings({
     confirmPassword: "",
   });
 
+  const { notify, revision } = useFeedback();
   const [preferences, setPreferences] = useState(
     () => getServiceSettings(user?.id)
   );
+
+  const userId = user?.id;
+  useEffect(() => {
+    setPreferences(getServiceSettings(userId));
+  }, [userId, revision]);
 
   const [passwordMessage, setPasswordMessage] =
     useState(null);
@@ -115,11 +123,18 @@ export default function Settings({
     };
 
     try {
-      saveServiceSettings(user.id, values);
-
-      setSettingsMessage({
-        error: false,
-        text: "Servis parametrləri yadda saxlanıldı.",
+      const previous = getServiceSettings(userId);
+      saveServiceSettings(userId, values);
+      setSettingsMessage(null);
+      notify("Servis parametrləri yadda saxlanıldı.", {
+        scope: "settings",
+        undo: () => {
+          const current = getServiceSettings(userId);
+          if (current.reminderDays !== values.reminderDays || current.reminderKm !== values.reminderKm) {
+            throw new Error("Əlaqəli məlumat dəyişib. Əvvəlcə son dəyişikliyi geri qaytarın.");
+          }
+          saveServiceSettings(userId, previous);
+        },
       });
     } catch {
       setSettingsMessage({
@@ -130,16 +145,7 @@ export default function Settings({
   };
 
   const message = value => value && (
-    <div
-      role="status"
-      className={
-        `cp-settings-message ${
-          value.error ? "error" : "success"
-        }`
-      }
-    >
-      {value.text}
-    </div>
+    <Notice type={value.error ? "error" : "success"}>{t(value.text)}</Notice>
   );
 
   if (!user?.id || !token) {
@@ -149,13 +155,13 @@ export default function Settings({
 
           <LockKeyhole size={42} />
 
-          <h2>Giriş tələb olunur</h2>
+          <h2>{t("Giriş tələb olunur")}</h2>
 
           <button
             className="cray-primary-button"
             onClick={onLogin}
           >
-            Daxil ol
+            {t("Daxil ol")}
           </button>
 
         </div>
@@ -169,12 +175,12 @@ export default function Settings({
       <div className="cray-page-heading">
         <div>
           <span className="cray-eyebrow">
-            SYSTEM SETTINGS
+            {t("SYSTEM SETTINGS")}
           </span>
 
-          <h1>Tənzimləmələr</h1>
+          <h1>{t("Tənzimləmələr")}</h1>
 
-          <p>Hesab və sistem parametrləri</p>
+          <p>{t("Hesab və sistem parametrləri")}</p>
         </div>
       </div>
 
@@ -188,17 +194,20 @@ export default function Settings({
             <ShieldCheck size={27} />
 
             <div>
-              <h2>Hesab təhlükəsizliyi</h2>
-              <p>Giriş şifrənizi dəyişdirin.</p>
+              <h2>{t("Hesab təhlükəsizliyi")}</h2>
+              <p>{t("Giriş şifrənizi dəyişdirin.")}</p>
             </div>
           </div>
 
-          <form onSubmit={submitPassword}>
+          <form
+            onSubmit={submitPassword}
+            onInvalid={validationHandler(text => setPasswordMessage({ error: true, text }))}
+          >
 
             {message(passwordMessage)}
 
             <label className="cp-driver-field">
-              <span>Cari şifrə</span>
+              <span>{t("Cari şifrə")}</span>
 
               <input
                 type="password"
@@ -211,7 +220,7 @@ export default function Settings({
             </label>
 
             <label className="cp-driver-field">
-              <span>Yeni şifrə</span>
+              <span>{t("Yeni şifrə")}</span>
 
               <input
                 type="password"
@@ -225,7 +234,7 @@ export default function Settings({
             </label>
 
             <label className="cp-driver-field">
-              <span>Yeni şifrəni təkrarla</span>
+              <span>{t("Yeni şifrəni təkrarla")}</span>
 
               <input
                 type="password"
@@ -246,8 +255,8 @@ export default function Settings({
               <Save size={18} />
 
               {saving
-                ? "Yadda saxlanılır..."
-                : "Şifrəni dəyiş"}
+                ? t("Yadda saxlanılır...")
+                : t("Şifrəni dəyiş")}
             </button>
 
           </form>
@@ -261,18 +270,21 @@ export default function Settings({
             <Bell size={27} />
 
             <div>
-              <h2>Servis xəbərdarlıqları</h2>
-              <p>Xəbərdarlıq hədlərini idarə edin.</p>
+              <h2>{t("Servis xəbərdarlıqları")}</h2>
+              <p>{t("Xəbərdarlıq hədlərini idarə edin.")}</p>
             </div>
           </div>
 
-          <form onSubmit={submitPreferences}>
+          <form
+            onSubmit={submitPreferences}
+            onInvalid={validationHandler(text => setSettingsMessage({ error: true, text }))}
+          >
 
             {message(settingsMessage)}
 
             <label className="cp-driver-field">
 
-              <span>Servisdən neçə gün əvvəl?</span>
+              <span>{t("Servisdən neçə gün əvvəl?")}</span>
 
               <input
                 type="number"
@@ -293,7 +305,7 @@ export default function Settings({
 
             <label className="cp-driver-field">
 
-              <span>Servisə neçə kilometr qaldıqda?</span>
+              <span>{t("Servisə neçə kilometr qaldıqda?")}</span>
 
               <input
                 type="number"
@@ -313,8 +325,7 @@ export default function Settings({
             </label>
 
             <p className="cp-settings-hint">
-              Bu parametrlər paneldə göstərilən
-              servis xəbərdarlıqlarına tətbiq olunur.
+              {t("Bu parametrlər paneldə göstərilən servis xəbərdarlıqlarına tətbiq olunur.")}
             </p>
 
             <div className="cp-settings-actions">
@@ -330,7 +341,7 @@ export default function Settings({
                 }}
               >
                 <RotateCcw size={16} />
-                Standart
+                {t("Standart")}
               </button>
 
               <button
@@ -338,7 +349,7 @@ export default function Settings({
                 className="cray-primary-button"
               >
                 <Save size={18} />
-                Yadda saxla
+                {t("Yadda saxla")}
               </button>
 
             </div>

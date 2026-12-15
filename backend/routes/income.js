@@ -100,15 +100,15 @@ function calculatePayment(expectedAmount, paidAmount) {
 
 module.exports = function registerIncomeRoutes(
   app,
-  { loadData, saveData, authRequired }
+  { loadData, saveWithUndo, authRequired }
 ) {
 
   // =====================================
   // GET ALL PAYMENTS
   // =====================================
 
-  app.get("/api/income", authRequired, (req, res) => {
-    const data = loadData();
+  app.get("/api/income", authRequired, async (req, res) => {
+    const data = await loadData();
 
     const payments = data.payments
       .filter(payment => payment.ownerId === req.user.id)
@@ -125,8 +125,8 @@ module.exports = function registerIncomeRoutes(
   // GET SINGLE PAYMENT
   // =====================================
 
-  app.get("/api/income/:id", authRequired, (req, res) => {
-    const data = loadData();
+  app.get("/api/income/:id", authRequired, async (req, res) => {
+    const data = await loadData();
 
     const payment = data.payments.find(
       item =>
@@ -148,7 +148,7 @@ module.exports = function registerIncomeRoutes(
   // CREATE PAYMENT
   // =====================================
 
-  app.post("/api/income", authRequired, (req, res) => {
+  app.post("/api/income", authRequired, async (req, res) => {
     const {
       driverId,
       date,
@@ -157,7 +157,7 @@ module.exports = function registerIncomeRoutes(
       notes,
     } = req.body || {};
 
-    const data = loadData();
+    const data = await loadData();
 
     // DRIVER
 
@@ -286,7 +286,7 @@ module.exports = function registerIncomeRoutes(
 
     data.payments.unshift(payment);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "payments", payment.id);
 
     res.status(201).json(payment);
   });
@@ -295,8 +295,8 @@ module.exports = function registerIncomeRoutes(
   // UPDATE PAYMENT
   // =====================================
 
-  app.put("/api/income/:id", authRequired, (req, res) => {
-    const data = loadData();
+  app.put("/api/income/:id", authRequired, async (req, res) => {
+    const data = await loadData();
 
     const payment = data.payments.find(
       item =>
@@ -353,7 +353,7 @@ module.exports = function registerIncomeRoutes(
 
     payment.updatedAt = new Date().toISOString();
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "payments", payment.id);
 
     res.json(payment);
   });
@@ -362,8 +362,8 @@ module.exports = function registerIncomeRoutes(
   // DELETE PAYMENT
   // =====================================
 
-  app.delete("/api/income/:id", authRequired, (req, res) => {
-    const data = loadData();
+  app.delete("/api/income/:id", authRequired, async (req, res) => {
+    const data = await loadData();
 
     const index = data.payments.findIndex(
       item =>
@@ -379,7 +379,7 @@ module.exports = function registerIncomeRoutes(
 
     data.payments.splice(index, 1);
 
-    saveData(data);
+    await saveWithUndo(req, res, data, "payments", req.params.id);
 
     res.json({
       message: "Ödəniş uğurla silindi",

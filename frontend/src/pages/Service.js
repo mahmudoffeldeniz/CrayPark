@@ -1,3 +1,5 @@
+import { useFeedback } from "../components/Feedback";
+import { t, countLabel, locale, amount, calendarDate } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useState } from "react";
@@ -36,7 +38,7 @@ const API_URL = `${BACKEND_ORIGIN}/api/service`;
 // =====================================
 
 function money(value) {
-  return Number(value || 0).toFixed(2) + " AZN";
+  return amount(value) + " AZN";
 }
 
 function kilometers(value) {
@@ -48,13 +50,13 @@ function kilometers(value) {
     return "—";
   }
 
-  return Number(value).toLocaleString("az-AZ") + " km";
+  return Number(value).toLocaleString(locale()) + " km";
 }
 
 function formatDate(value) {
   if (!value) return "—";
 
-  return value.split("-").reverse().join(".");
+  return calendarDate(value);
 }
 
 function sortRecords(a, b) {
@@ -205,7 +207,6 @@ export default function Service({
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [actionError, setActionError] = useState("");
 
   const [query, setQuery] = useState("");
   const [carFilter, setCarFilter] = useState("all");
@@ -215,7 +216,7 @@ export default function Service({
   const [activeTab, setActiveTab] = useState("history");
 
   const [modal, setModal] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const { confirmDelete, notify, revision } = useFeedback();
   const [reload, setReload] = useState(0);
 
   const userId = user?.id;
@@ -246,7 +247,6 @@ export default function Service({
 
     setLoading(true);
     setError("");
-    setActionError("");
 
     axios.get(API_URL, {
       headers: {
@@ -277,14 +277,13 @@ export default function Service({
 
     return () => controller.abort();
 
-  }, [userId, token, reload]);
+  }, [userId, token, reload, revision]);
 
   // =====================================
   // SAVE RECORD
   // =====================================
 
   const handleSave = async form => {
-    setActionError("");
 
     const id = modal?.record?.id;
 
@@ -312,41 +311,33 @@ export default function Service({
 
     setActiveTab("history");
     resetFilters();
+    notify(id ? "Dəyişikliklər yadda saxlanıldı." : "Servis qeydi əlavə edildi.", {
+      response, detail: `${response.data.carName} · ${response.data.title}`,
+    });
   };
 
   // =====================================
   // DELETE RECORD
   // =====================================
 
-  const handleDelete = async record => {
-    if (deleting) return;
+  const handleDelete = record => {
+    confirmDelete({
+      title: "Servis qeydi silinsin?",
+      detail: `${record.carName} · ${record.title}`,
+      success: "Servis qeydi silindi.",
+      failure: "Servis qeydini silmək mümkün olmadı.",
+      onDelete: async () => {
+        const response = await axios.delete(
+          `${API_URL}/${record.id}`,
+          authConfig
+        );
 
-    const confirmed = window.confirm(
-      `${record.carName} — ${record.title} qeydi silinsin?`
-    );
-
-    if (!confirmed) return;
-
-    setDeleting(record.id);
-    setActionError("");
-
-    try {
-      await axios.delete(
-        `${API_URL}/${record.id}`,
-        authConfig
-      );
-
-      setRecords(prev =>
-        prev.filter(item => item.id !== record.id)
-      );
-    } catch (err) {
-      setActionError(
-        err.response?.data?.message ||
-        "Servis qeydini silmək mümkün olmadı."
-      );
-    } finally {
-      setDeleting(null);
-    }
+        setRecords(prev =>
+          prev.filter(item => item.id !== record.id)
+        );
+        return response;
+      },
+    });
   };
 
   // =====================================
@@ -375,25 +366,25 @@ export default function Service({
 
   const stats = [
     {
-      title: "Ümumi servis qeydləri",
+      title: t("Ümumi servis qeydləri"),
       value: records.length,
       icon: Wrench,
       color: "gold",
     },
     {
-      title: "Vaxtı yaxınlaşan",
+      title: t("Vaxtı yaxınlaşan"),
       value: upcoming.length,
       icon: Clock,
       color: "yellow",
     },
     {
-      title: "Vaxtı çatıb / gecikib",
+      title: t("Vaxtı çatıb / gecikib"),
       value: overdue.length,
       icon: AlertTriangle,
       color: "red",
     },
     {
-      title: "Ümumi servis xərcləri",
+      title: t("Ümumi servis xərcləri"),
       value: money(totalCost),
       icon: Wallet,
       color: "green",
@@ -419,16 +410,16 @@ export default function Service({
     const text = [
       record.carName,
       record.title,
-      SERVICE_TYPES[record.type],
+      t(SERVICE_TYPES[record.type]),
       record.provider,
       record.notes,
     ]
       .join(" ")
-      .toLocaleLowerCase("az-AZ");
+      .toLocaleLowerCase(locale());
 
     return (
       text.includes(
-        query.trim().toLocaleLowerCase("az-AZ")
+        query.trim().toLocaleLowerCase(locale())
       ) &&
 
       (carFilter === "all" ||
@@ -475,10 +466,10 @@ export default function Service({
         <div className="cray-page-heading">
           <div>
             <span className="cray-eyebrow">
-              SERVICE & MAINTENANCE
+              {t("SERVICE & MAINTENANCE")}
             </span>
 
-            <h1>Servis və təmir</h1>
+            <h1>{t("Servis və təmir")}</h1>
           </div>
         </div>
 
@@ -488,18 +479,17 @@ export default function Service({
             <LockKeyhole size={42} />
           </div>
 
-          <h2>Giriş tələb olunur</h2>
+          <h2>{t("Giriş tələb olunur")}</h2>
 
           <p>
-            Servis məlumatlarına baxmaq üçün
-            sistemə daxil olun.
+            {t("Servis məlumatlarına baxmaq üçün sistemə daxil olun.")}
           </p>
 
           <button
             className="cray-primary-button"
             onClick={onLogin}
           >
-            Daxil ol
+            {t("Daxil ol")}
           </button>
 
         </div>
@@ -521,14 +511,13 @@ export default function Service({
 
         <div>
           <span className="cray-eyebrow">
-            SERVICE & MAINTENANCE
+            {t("SERVICE & MAINTENANCE")}
           </span>
 
-          <h1>Servis və təmir</h1>
+          <h1>{t("Servis və təmir")}</h1>
 
           <p>
-            Avtomobillərin texniki vəziyyətini
-            və servis tarixçəsini idarə edin.
+            {t("Avtomobillərin texniki vəziyyətini və servis tarixçəsini idarə edin.")}
           </p>
         </div>
 
@@ -547,7 +536,7 @@ export default function Service({
           }
         >
           <Plus size={20} />
-          Servis əlavə et
+          {t("Servis əlavə et")}
         </button>
 
       </div>
@@ -591,12 +580,11 @@ export default function Service({
 
           <div>
             <strong>
-              {overdue.length} texniki xidmətin vaxtı çatıb!
+              {countLabel("texniki xidmətin vaxtı çatıb!", overdue.length)}
             </strong>
 
             <p>
-              Avtomobillərin növbəti servis
-              tarixlərini və yürüşünü yoxlayın.
+              {t("Avtomobillərin növbəti servis tarixlərini və yürüşünü yoxlayın.")}
             </p>
           </div>
 
@@ -607,7 +595,7 @@ export default function Service({
               setActiveTab("reminders");
             }}
           >
-            Bildirişlərə bax
+            {t("Bildirişlərə bax")}
           </button>
 
         </div>
@@ -619,11 +607,10 @@ export default function Service({
           <CarFront size={24} />
 
           <div>
-            <strong>Avtomobil mövcud deyil</strong>
+            <strong>{t("Avtomobil mövcud deyil")}</strong>
 
             <p>
-              Servis əlavə etmək üçün əvvəlcə
-              avtomobil yaratmalısınız.
+              {t("Servis əlavə etmək üçün əvvəlcə avtomobil yaratmalısınız.")}
             </p>
           </div>
 
@@ -631,7 +618,7 @@ export default function Service({
             className="cray-secondary-button"
             onClick={() => onNavigate("cars")}
           >
-            Avtomobillər
+            {t("Avtomobillər")}
           </button>
 
         </div>
@@ -649,7 +636,7 @@ export default function Service({
         >
           <Wrench size={18} />
 
-          Servis tarixçəsi
+          {t("Servis tarixçəsi")}
 
           <span>{records.length}</span>
         </button>
@@ -662,7 +649,7 @@ export default function Service({
         >
           <Clock size={18} />
 
-          Növbəti servislər
+          {t("Növbəti servislər")}
 
           <span>{reminders.length}</span>
         </button>
@@ -679,8 +666,8 @@ export default function Service({
 
           <input
             type="search"
-            placeholder="Servis və ya avtomobil axtar..."
-            aria-label="Servis axtar"
+            placeholder={t("Servis və ya avtomobil axtar...")}
+            aria-label={t("Servis axtar")}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -688,12 +675,12 @@ export default function Service({
         </label>
 
         <select
-          aria-label="Avtomobil filtri"
+          aria-label={t("Avtomobil filtri")}
           value={carFilter}
           onChange={e => setCarFilter(e.target.value)}
         >
           <option value="all">
-            Bütün avtomobillər
+            {t("Bütün avtomobillər")}
           </option>
 
           {Array.from(carOptions).map(([id, name]) => (
@@ -704,18 +691,18 @@ export default function Service({
         </select>
 
         <select
-          aria-label="Servis növü"
+          aria-label={t("Servis növü")}
           value={typeFilter}
           onChange={e => setTypeFilter(e.target.value)}
         >
           <option value="all">
-            Bütün servis növləri
+            {t("Bütün servis növləri")}
           </option>
 
           {Object.entries(SERVICE_TYPES).map(
             ([key, label]) => (
               <option key={key} value={key}>
-                {label}
+                {t(label)}
               </option>
             )
           )}
@@ -725,7 +712,7 @@ export default function Service({
           <input
             className="cp-service-month"
             type="month"
-            aria-label="Ay filtri"
+            aria-label={t("Ay filtri")}
             value={monthFilter}
             onChange={e =>
               setMonthFilter(e.target.value)
@@ -735,8 +722,8 @@ export default function Service({
 
         <button
           className="cp-expense-reset"
-          title="Filtrləri sıfırla"
-          aria-label="Filtrləri sıfırla"
+          title={t("Filtrləri sıfırla")}
+          aria-label={t("Filtrləri sıfırla")}
           onClick={resetFilters}
         >
           <RotateCcw size={18} />
@@ -748,23 +735,17 @@ export default function Service({
 
       {loading && (
         <div className="cray-loading">
-          Servis məlumatları yüklənir...
+          {t("Servis məlumatları yüklənir...")}
         </div>
       )}
 
       {error && (
         <div className="cray-error" role="alert">
-          <span>{error}</span>
+          <span>{t(error)}</span>
 
           <button onClick={() => setReload(n => n + 1)}>
-            Yenidən yoxla
+            {t("Yenidən yoxla")}
           </button>
-        </div>
-      )}
-
-      {actionError && (
-        <div className="cp-driver-error" role="alert">
-          {actionError}
         </div>
       )}
 
@@ -780,11 +761,11 @@ export default function Service({
             <div className="cp-expense-summary">
 
               <span>
-                {filteredRecords.length} servis qeydi
+                {countLabel("servis qeydi", filteredRecords.length)}
               </span>
 
               <div>
-                Seçilmiş servis xərcləri:
+                {t("Seçilmiş servis xərcləri:")}
                 <strong>{money(filteredTotal)}</strong>
               </div>
 
@@ -799,12 +780,12 @@ export default function Service({
                   <thead>
                     <tr>
                       <th>№</th>
-                      <th>Avtomobil</th>
-                      <th>Servis</th>
-                      <th>Tarix</th>
-                      <th>Yürüş</th>
-                      <th>Xərc</th>
-                      <th>Əməliyyatlar</th>
+                      <th>{t("Avtomobil")}</th>
+                      <th>{t("Servis")}</th>
+                      <th>{t("Tarix")}</th>
+                      <th>{t("Yürüş")}</th>
+                      <th>{t("Xərc")}</th>
+                      <th>{t("Əməliyyatlar")}</th>
                     </tr>
                   </thead>
 
@@ -834,8 +815,8 @@ export default function Service({
                             <strong>{record.title}</strong>
 
                             <small>
-                              {SERVICE_TYPES[record.type] ||
-                                "Digər xidmətlər"}
+                              {t(SERVICE_TYPES[record.type]) ||
+                                t("Digər xidmətlər")}
                             </small>
                           </div>
 
@@ -854,8 +835,8 @@ export default function Service({
                           <div className="cp-driver-actions">
 
                             <button
-                              title="Ətraflı bax"
-                              aria-label="Ətraflı bax"
+                              title={t("Ətraflı bax")}
+                              aria-label={t("Ətraflı bax")}
                               onClick={() =>
                                 setModal({
                                   mode: "view",
@@ -868,8 +849,8 @@ export default function Service({
 
                             <button
                               className="edit"
-                              title="Redaktə et"
-                              aria-label="Redaktə et"
+                              title={t("Redaktə et")}
+                              aria-label={t("Redaktə et")}
                               onClick={() =>
                                 setModal({
                                   mode: "edit",
@@ -882,9 +863,8 @@ export default function Service({
 
                             <button
                               className="delete"
-                              title="Sil"
-                              aria-label="Sil"
-                              disabled={Boolean(deleting)}
+                              title={t("Sil")}
+                              aria-label={t("Sil")}
                               onClick={() =>
                                 handleDelete(record)
                               }
@@ -943,7 +923,7 @@ export default function Service({
                   <span className={
                     `cp-service-status ${record.reminderStatus}`
                   }>
-                    {reminderLabels[record.reminderStatus]}
+                    {t(reminderLabels[record.reminderStatus])}
                   </span>
 
                 </div>
@@ -953,7 +933,7 @@ export default function Service({
                   <div>
                     <CalendarDays size={17} />
 
-                    <span>Növbəti servis tarixi</span>
+                    <span>{t("Növbəti servis tarixi")}</span>
 
                     <strong>
                       {formatDate(record.nextDate)}
@@ -963,7 +943,7 @@ export default function Service({
                   <div>
                     <Gauge size={17} />
 
-                    <span>Növbəti servis kilometri</span>
+                    <span>{t("Növbəti servis kilometri")}</span>
 
                     <strong>
                       {kilometers(record.nextMileage)}
@@ -973,7 +953,7 @@ export default function Service({
                   <div>
                     <CarFront size={17} />
 
-                    <span>Son məlum yürüş</span>
+                    <span>{t("Son məlum yürüş")}</span>
 
                     <strong>
                       {kilometers(record.currentMileage)}
@@ -989,20 +969,20 @@ export default function Service({
                     {record.daysLeft !== null && (
                       <span>
                         {record.daysLeft < 0
-                          ? `${Math.abs(record.daysLeft)} gün gecikib`
+                          ? t("{count} gün gecikib", { count: Math.abs(record.daysLeft) })
                           : record.daysLeft === 0
-                            ? "Servis bu gündür"
-                            : `${record.daysLeft} gün qalıb`}
+                            ? t("Servis bu gündür")
+                            : t("{count} gün qalıb", { count: record.daysLeft })}
                       </span>
                     )}
 
                     {record.kmLeft !== null && (
                       <span>
                         {record.kmLeft < 0
-                          ? `${Math.abs(record.kmLeft)} km keçib`
+                          ? t("{count} km keçib", { count: Math.abs(record.kmLeft) })
                           : record.kmLeft === 0
-                            ? "Servis kilometri çatıb"
-                            : `${record.kmLeft} km qalıb`}
+                            ? t("Servis kilometri çatıb")
+                            : t("{count} km qalıb", { count: record.kmLeft })}
                       </span>
                     )}
 
@@ -1010,7 +990,7 @@ export default function Service({
                       record.nextMileage !== undefined &&
                       record.kmLeft === null && (
                         <span>
-                          Cari yürüş barədə məlumat yoxdur
+                          {t("Cari yürüş barədə məlumat yoxdur")}
                         </span>
                     )}
 
@@ -1025,7 +1005,7 @@ export default function Service({
                       })
                     }
                   >
-                    Ətraflı bax
+                    {t("Ətraflı bax")}
                   </button>
 
                 </div>
@@ -1054,14 +1034,14 @@ export default function Service({
 
             <h3>
               {activeTab === "history"
-                ? "Servis qeydi tapılmadı"
-                : "Növbəti servis tapılmadı"}
+                ? t("Servis qeydi tapılmadı")
+                : t("Növbəti servis tapılmadı")}
             </h3>
 
             <p>
               {activeTab === "history"
-                ? "Yeni servis əlavə edin və ya filtrləri dəyişin."
-                : "Növbəti servis tarixini və kilometrini qeyd edin."}
+                ? t("Yeni servis əlavə edin və ya filtrləri dəyişin.")
+                : t("Növbəti servis tarixini və kilometrini qeyd edin.")}
             </p>
 
             {ownedCars.length > 0 && (
@@ -1075,7 +1055,7 @@ export default function Service({
                 }
               >
                 <Plus size={18} />
-                Servis əlavə et
+                {t("Servis əlavə et")}
               </button>
             )}
 

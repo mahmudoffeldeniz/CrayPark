@@ -1,3 +1,5 @@
+import { useFeedback } from "./components/Feedback";
+import { t, language, changeLanguage } from "./i18n";
 import { BACKEND_ORIGIN } from "./services/apiOrigin";
 
 import React, { useEffect, useState } from "react";
@@ -5,11 +7,14 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import {
   Menu,
+  Sun,
+  Moon,
   LogIn,
   LogOut,
   Construction,
 } from "lucide-react";
 
+import LanguagePicker from "./components/LanguagePicker";
 import Sidebar from "./components/Sidebar";
 import LoginModal from "./components/LoginModal";
 import AddCarModal from "./components/AddCarModal";
@@ -55,6 +60,32 @@ function formatMoney(amount) {
 }
 
 function App() {
+  const { confirmDelete, notify, revision, clearScope } = useFeedback();
+  const [currentLanguage, setCurrentLanguage] = useState(language);
+
+  function handleLanguageChange(code) {
+    changeLanguage(code);
+    setCurrentLanguage(code);
+  }
+
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.dataset.bsTheme === "dark" ? "dark" : "light"
+  );
+  const isDark = theme === "dark";
+  const themeLabel = isDark ? t("Açıq rejimə keç") : t("Tünd rejimə keç");
+
+  function toggleTheme() {
+    const next = isDark ? "light" : "dark";
+    document.documentElement.dataset.bsTheme = next;
+    document.documentElement.style.colorScheme = next;
+    setTheme(next);
+    try {
+      localStorage.setItem("cray-theme", next);
+    } catch {
+      // The current tab still works when storage is disabled.
+    }
+  }
+
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("app_user");
@@ -98,27 +129,27 @@ function App() {
   // GET CARS
 
   useEffect(() => {
-    fetchCars();
-  }, []);
-
-  async function fetchCars() {
+    const controller = new AbortController();
     setLoading(true);
     setFetchError("");
 
-    try {
-      const res = await axios.get(`${API_URL}/cars`);
+    axios.get(`${API_URL}/cars`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setCars(Array.isArray(data) ? data : []);
+      })
+      .catch(error => {
+        if (controller.signal.aborted) return;
+        setCars([]);
+        setFetchError(error.response?.status === 401
+          ? "Sessiya etibarsızdır"
+          : "Avtomobil məlumatlarını yükləmək mümkün olmadı.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-      setCars(Array.isArray(res.data) ? res.data : []);
-    } catch (e) {
-      console.error(e);
-
-      setFetchError(
-        "Avtomobil məlumatlarını yükləmək mümkün olmadı."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+    return () => controller.abort();
+  }, [token, revision]);
 
   // LOGIN
 
@@ -126,8 +157,9 @@ function App() {
     setShowLogin(true);
   };
 
-  const handleLogged = ({ token: t, user }) => {
-    setToken(t);
+  const handleLogged = ({ token: authToken, user }) => {
+    notify("Sistemə daxil oldunuz.");
+    setToken(authToken);
     setUser(user);
 
     localStorage.setItem("app_user", JSON.stringify(user));
@@ -138,6 +170,10 @@ function App() {
   // LOGOUT
 
   const handleLogout = () => {
+    clearScope();
+    notify("Hesabdan çıxdınız.");
+    axios.post(`${API_URL}/auth/logout`).catch(() => {});
+    setCars([]);
     setUser(null);
     setToken(null);
     setShowAdd(false);
@@ -163,7 +199,9 @@ function App() {
 
   // SAVE CAR
 
-  const handleSavedCar = (car) => {
+  const handleSavedCar = (response) => {
+    const car = response.data;
+    notify(editCar ? "Dəyişikliklər yadda saxlanıldı." : "Avtomobil əlavə edildi.", { response, detail: car.title });
     setCars((prev) => {
       const idx = prev.findIndex((c) => c.id === car.id);
 
@@ -193,31 +231,24 @@ function App() {
 
   // DELETE CAR
 
-  const handleDelete = async (id) => {
-    if (!user || !token) return;
+  const handleDelete = id => {
+    const car = cars.find(item => item.id === id);
+    if (!user || !token || !car) return;
 
-    if (
-      !window.confirm(
-        "Bu avtomobili silmək istədiyinizə əminsiniz?"
-      )
-    ) {
-      return;
-    }
-
-    try {
-      await axios.delete(`${API_URL}/cars/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setCars((prev) => prev.filter((c) => c.id !== id));
-    } catch (e) {
-      alert(
-        e.response?.data?.message ||
-          "Avtomobil silinmədi!"
-      );
-    }
+    confirmDelete({
+      title: "Avtomobil silinsin?",
+      detail: car.title,
+      hint: "Avtomobil və ona aid xərclər silinəcək. Sürücü təyinatı ləğv olunacaq.",
+      success: "Avtomobil silindi.",
+      failure: "Avtomobil silinmədi!",
+      onDelete: async () => {
+        const response = await axios.delete(`${API_URL}/cars/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setCars(prev => prev.filter(item => item.id !== id));
+        return response;
+      },
+    });
   };
 
   // PAGE NAVIGATION
@@ -278,10 +309,10 @@ const renderCars = () => (
       <div className="cray-page-heading">
         <div>
           <span className="cray-eyebrow">
-            CRAY PARK MANAGEMENT
+            {t("CRAY PARK MANAGEMENT")}
           </span>
 
-          <h1>{pageTitles[activePage]}</h1>
+          <h1>{t(pageTitles[activePage])}</h1>
         </div>
       </div>
 
@@ -290,15 +321,15 @@ const renderCars = () => (
           <Construction size={45} strokeWidth={1.5} />
         </div>
 
-        <h2>{pageTitles[activePage]}</h2>
+        <h2>{t(pageTitles[activePage])}</h2>
 
-        <p>Bu bölmə növbəti mərhələdə hazırlanacaq.</p>
+        <p>{t("Bu bölmə növbəti mərhələdə hazırlanacaq.")}</p>
 
         <button
           className="cray-secondary-button"
           onClick={() => handleNavigate("dashboard")}
         >
-          Dashboard-a qayıt
+          {t("Dashboard-a qayıt")}
         </button>
       </div>
     </div>
@@ -408,7 +439,7 @@ const renderPage = () => {
             <button
               className="cray-menu-toggle"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              aria-label="Menyunu aç və ya bağla"
+              aria-label={t("Menyunu aç və ya bağla")}
               aria-expanded={sidebarOpen}
             >
               <Menu size={24} />
@@ -423,11 +454,24 @@ const renderPage = () => {
             </span>
 
             <span className="cray-current-page">
-              {pageTitles[activePage]}
+              {t(pageTitles[activePage])}
             </span>
           </div>
 
           <div className="cray-topbar-right">
+            <LanguagePicker
+              current={currentLanguage}
+              onChange={handleLanguageChange}
+            />
+            <button
+              type="button"
+              className="cray-theme-toggle"
+              onClick={toggleTheme}
+              title={themeLabel}
+              aria-label={themeLabel}
+            >
+              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
             {user ? (
               <>
                 <div className="cray-topbar-profile">
@@ -441,18 +485,18 @@ const renderPage = () => {
 
                   <div className="cray-user-info">
                     <strong>
-                      {user.name || user.email || "Admin"}
+                      {user.name || user.email || t("Admin")}
                     </strong>
 
-                    <small>İstifadəçi hesabı</small>
+                    <small>{t("İstifadəçi hesabı")}</small>
                   </div>
                 </div>
 
                 <button
                   className="cray-topbar-logout"
                   onClick={handleLogout}
-                  title="Çıxış et"
-                  aria-label="Çıxış et"
+                  title={t("Çıxış et")}
+                  aria-label={t("Çıxış et")}
                 >
                   <LogOut size={19} />
                 </button>
@@ -463,7 +507,7 @@ const renderPage = () => {
                 onClick={handleLoginClick}
               >
                 <LogIn size={18} />
-                Daxil ol
+                {t("Daxil ol")}
               </button>
             )}
           </div>
@@ -475,16 +519,16 @@ const renderPage = () => {
 
           {loading && (
             <div className="cray-loading">
-              Məlumatlar yüklənir...
+              {t("Məlumatlar yüklənir...")}
             </div>
           )}
 
           {fetchError && (
-            <div className="cray-error">
-              <span>{fetchError}</span>
+            <div className="cray-error" role="alert">
+              <span>{t(fetchError)}</span>
 
               <button onClick={fetchCars}>
-                Yenidən yoxla
+                {t("Yenidən yoxla")}
               </button>
             </div>
           )}
@@ -495,10 +539,10 @@ const renderPage = () => {
 
         <footer className="cray-main-footer">
           <span>
-            © 2026 CRAY PARK. Bütün hüquqlar qorunur.
+            {t("© 2026 CRAY PARK. Bütün hüquqlar qorunur.")}
           </span>
 
-          <span>Fleet Management System</span>
+          <span>{t("Fleet Management System")}</span>
         </footer>
 
       </main>
