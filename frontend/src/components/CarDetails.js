@@ -2,6 +2,7 @@ import { t, countLabel, locale } from "../i18n";
 import { BACKEND_ORIGIN } from "../services/apiOrigin";
 
 import React, { useEffect, useRef, useState } from 'react';
+import BrandLogo from './BrandLogo';
 import './CarDetails.css';
 
 const TIME_ZONE = 'Asia/Baku';
@@ -188,7 +189,7 @@ export default function CarDetails({ car, onClose }) {
       <header className="nv-details-header">
 
         <div>
-          <strong>CRAY PARK</strong>
+          <BrandLogo />
           <small>{t("VEHICLE DETAILS")}</small>
         </div>
 

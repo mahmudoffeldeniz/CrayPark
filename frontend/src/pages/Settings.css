@@ -23,7 +23,7 @@
 }
 
 .cp-settings-header > svg {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   flex-shrink: 0;
 }
 
@@ -60,6 +60,7 @@
   color: var(--cray-muted);
   font-size: 12px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
   margin: 0;
 }
 

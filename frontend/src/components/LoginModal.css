@@ -1,0 +1,134 @@
+.cray-login-dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 1px solid var(--cray-border);
+  border-radius: 22px;
+  background: var(--cray-surface);
+  color: var(--cray-text);
+  box-shadow: 0 26px 80px #101b2b66;
+}
+
+.cray-login-dialog::backdrop {
+  background: #101b2bb8;
+  backdrop-filter: blur(5px);
+}
+
+.cray-login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px clamp(20px, 6vw, 32px);
+  background: linear-gradient(115deg, var(--cray-navy) 55%, #273950);
+  border-bottom: 3px solid var(--cray-accent);
+}
+
+.cray-login-brand .cray-logo {
+  width: 168px;
+}
+
+.cray-login-close,
+.cray-login-visibility {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+
+.cray-login-close {
+  color: var(--cray-white);
+  background: #ffffff12;
+  border: 1px solid #ffffff2b;
+}
+
+.cray-login-close:hover {
+  background: #ffffff26;
+}
+
+.cray-login-form {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 6vw, 32px);
+}
+
+.cray-login-heading h2 {
+  margin: 0 0 7px;
+  font-size: clamp(23px, 5vw, 28px);
+  font-weight: 750;
+}
+
+.cray-login-heading p {
+  margin: 0;
+  color: var(--cray-muted);
+  font-size: 14px;
+}
+
+.cray-login-field {
+  display: grid;
+  gap: 7px;
+}
+
+.cray-login-field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.cray-login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 11px;
+  border: 1px solid var(--cray-border);
+  border-radius: 11px;
+  background: var(--cray-bg);
+  color: var(--cray-muted);
+}
+
+.cray-login-input:focus-within {
+  border-color: var(--cray-accent);
+  box-shadow: 0 0 0 3px rgba(var(--cray-accent-rgb), 0.16);
+}
+
+.cray-login-input > svg {
+  flex-shrink: 0;
+}
+
+.cray-login-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cray-text);
+  font-size: 16px;
+}
+
+.cray-login-input input:focus {
+  outline: none;
+}
+
+.cray-login-visibility {
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+.cray-login-visibility:hover {
+  background: var(--cray-hover);
+  color: var(--cray-accent-text);
+}
+
+.cray-login-form > .cray-primary-button {
+  min-height: 46px;
+  margin-top: 4px;
+}
+
+.cray-login-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

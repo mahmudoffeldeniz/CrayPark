@@ -210,14 +210,14 @@ export default function AddCarModal({
           overflowY: 'auto',
           background: 'var(--cray-surface)',
           color: 'var(--cray-text)',
-          border: '1px solid #c9a45c',
+          border: '1px solid var(--cray-accent-border)',
           borderRadius: '16px',
           padding: '24px',
           boxShadow: '0 20px 60px rgba(0,0,0,0.5)'
         }}
       >
         <h4 style={{
-          color: 'var(--cray-gold)',
+          color: 'var(--cray-accent-text)',
           marginBottom: '24px'
         }}>
           {initial
@@ -243,7 +243,7 @@ export default function AddCarModal({
             required
           />
 
-          <h5 style={{ color: 'var(--cray-gold)' }}>
+          <h5 style={{ color: 'var(--cray-accent-text)' }}>
             {t("Xərclər")}
           </h5>
 
@@ -316,8 +316,8 @@ export default function AddCarModal({
               width: '100%',
               padding: '12px',
               background: 'transparent',
-              color: 'var(--cray-gold)',
-              border: '1px dashed #c9a45c',
+              color: 'var(--cray-accent-text)',
+              border: '1px dashed var(--cray-accent-border)',
               borderRadius: '8px',
               marginBottom: '20px',
               cursor: 'pointer'
@@ -337,7 +337,7 @@ export default function AddCarModal({
             <span>{t("Ümumi xərc")}</span>
 
             <strong style={{
-              color: 'var(--cray-gold)',
+              color: 'var(--cray-accent-text)',
               fontSize: '20px'
             }}>
               {amount(total)} AZN
@@ -374,8 +374,8 @@ export default function AddCarModal({
               type="submit"
               disabled={saving}
               style={{
-                background: '#c9a45c',
-                color: '#090b0f',
+                background: 'var(--cray-accent)',
+                color: 'var(--cray-navy)',
                 fontWeight: 'bold',
                 padding: '10px 24px',
                 border: 'none',

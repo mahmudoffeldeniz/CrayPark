@@ -13,9 +13,9 @@
   transform: translate(-50%, -35%);
   opacity: 0;
   padding: 14px 23px;
-  background: linear-gradient(135deg, #b18a42, #e7ce98);
-  color: #090b0e;
-  border: 1px solid #c9a45c;
+  background: var(--cray-accent);
+  color: var(--cray-navy);
+  border: 1px solid var(--cray-accent);
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
@@ -32,7 +32,7 @@
 }
 
 .nv-fleet .car-image .nv-detail-trigger:hover {
-  background: #efd39a;
+  background: var(--cray-accent-light);
 }
 
 .nv-fleet .car-card:hover .car-image img {
@@ -75,20 +75,12 @@
   padding: 20px 6%;
   background: var(--cray-surface);
   backdrop-filter: blur(15px);
-  border-bottom: 1px solid rgba(201, 164, 92, 0.2);
-}
-
-.nv-details-header strong {
-  display: block;
-  color: var(--cray-text);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 5px;
+  border-bottom: 1px solid rgba(var(--cray-accent-rgb), 0.2);
 }
 
 .nv-details-header small {
   display: block;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 9px;
   letter-spacing: 3px;
   margin-top: 5px;
@@ -100,18 +92,18 @@
   justify-content: center;
   width: 45px;
   height: 45px;
-  border: 1px solid #5d4d31;
+  border: 1px solid var(--cray-accent-border);
   border-radius: 8px;
   background: var(--cray-surface);
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 32px;
   cursor: pointer;
   transition: 0.25s ease;
 }
 
 .nv-details-close:hover {
-  background: #c9a45c;
-  color: #090b0e;
+  background: var(--cray-accent);
+  color: var(--cray-navy);
 }
 
 /* Main container */
@@ -162,14 +154,14 @@
     transparent,
     rgba(0, 0, 0, 0.85)
   );
-  color: #e0bf7d;
+  color: var(--cray-accent-light);
   font-size: 10px;
   letter-spacing: 3px;
 }
 
 .nv-details-eyebrow {
   display: block;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 3px;
@@ -211,7 +203,7 @@
 
 .nv-details-meta small {
   display: block;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 12px;
   margin-top: 5px;
 }
@@ -242,7 +234,7 @@
   left: 0;
   width: 65px;
   height: 2px;
-  background: #c9a45c;
+  background: var(--cray-accent);
 }
 
 .nv-stat-card span {
@@ -254,7 +246,7 @@
 
 .nv-stat-card strong {
   display: block;
-  color: #e0bf7d;
+  color: var(--cray-accent-text);
   font-size: clamp(20px, 2.5vw, 34px);
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -293,7 +285,7 @@
 }
 
 .nv-history-total {
-  color: #e0bf7d;
+  color: var(--cray-accent-text);
   font-size: 26px;
   font-weight: 700;
 }
@@ -326,13 +318,13 @@
 }
 
 .nv-period-filters button:hover {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   border-color: var(--cray-border);
 }
 
 .nv-period-filters button.active {
-  background: linear-gradient(135deg, #b18a42, #e7ce98);
-  color: #090b0e;
+  background: var(--cray-accent);
+  color: var(--cray-navy);
 }
 
 .nv-month-select {
@@ -340,9 +332,9 @@
   max-width: 300px;
   padding: 12px 15px;
   background: var(--cray-surface);
-  border: 1px solid #5d4d31;
+  border: 1px solid var(--cray-accent-border);
   border-radius: 8px;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   margin-bottom: 20px;
 }
 
@@ -375,7 +367,7 @@
 }
 
 .nv-history-item:hover {
-  border-color: #77613c;
+  border-color: var(--cray-accent-border);
 }
 
 .nv-expense-icon {
@@ -388,7 +380,7 @@
   border: 1px solid var(--cray-border);
   border-radius: 10px;
   background: var(--cray-surface);
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .nv-history-item-info {
@@ -414,7 +406,7 @@
 }
 
 .nv-expense-amount {
-  color: #e0bf7d;
+  color: var(--cray-accent-text);
   font-size: 18px;
   font-weight: 700;
   flex-shrink: 0;
@@ -430,7 +422,7 @@
 .nv-history-empty span {
   display: block;
   font-size: 40px;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .nv-history-empty h3 {
@@ -451,7 +443,7 @@
 
 .nv-details-modal button:focus-visible,
 .nv-details-modal select:focus-visible {
-  outline: 2px solid #e0bf7d;
+  outline: 2px solid var(--cray-accent);
   outline-offset: 3px;
 }
 

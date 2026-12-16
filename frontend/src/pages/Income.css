@@ -28,7 +28,7 @@
   border: 1px solid var(--cray-border);
   border-radius: 12px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-income-overview-item > svg {
@@ -46,7 +46,7 @@
 .cp-income-overview-item strong {
   display: block;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: clamp(20px, 3vw, 30px);
   font-weight: 700;
 }
@@ -66,8 +66,8 @@
 }
 
 .cp-income-stat-icon.gold {
-  background: rgba(212, 173, 96, 0.1);
-  color: var(--cray-gold);
+  background: rgba(var(--cray-accent-rgb), 0.1);
+  color: var(--cray-accent-text);
 }
 
 .cp-income-stat-icon.green {
@@ -129,7 +129,7 @@
 }
 
 .cp-income-date-filter:focus-within {
-  border-color: #d4ad60;
+  border-color: var(--cray-accent);
 }
 
 /* NOTICE */
@@ -147,7 +147,7 @@
   border: 1px solid var(--cray-border);
   border-radius: 9px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 13px;
 }
 
@@ -206,8 +206,8 @@
 }
 
 .cp-income-status.partial {
-  background: rgba(212, 173, 96, 0.1);
-  color: var(--cray-gold);
+  background: rgba(var(--cray-accent-rgb), 0.1);
+  color: var(--cray-accent-text);
 }
 
 .cp-income-status.unpaid {
@@ -254,7 +254,7 @@
 }
 
 .cp-income-page button:focus-visible {
-  outline: 2px solid #d4ad60;
+  outline: 2px solid var(--cray-accent);
   outline-offset: 3px;
 }
 

@@ -144,7 +144,7 @@ export default function DashboardFinance({
       title: t("Gəlir − xərc"),
       value: difference,
       icon: ChartNoAxesColumn,
-      color: difference >= 0 ? "var(--cray-gold)" : "var(--cray-danger)",
+      color: difference >= 0 ? "var(--cray-accent-text)" : "var(--cray-danger)",
     },
     {
       title: t("Ümumi sürücü borcu"),
@@ -158,7 +158,7 @@ export default function DashboardFinance({
     <section style={{ margin: "24px 0" }}>
 
       <h2 style={{
-        color: "var(--cray-gold)",
+        color: "var(--cray-accent-text)",
         fontSize: "19px",
         marginBottom: "18px",
       }}>

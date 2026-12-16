@@ -22,13 +22,13 @@
 }
 
 .cp-service-stat-icon.gold {
-  color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.1);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.1);
 }
 
 .cp-service-stat-icon.yellow {
-  color: var(--cray-gold);
-  background: rgba(233, 173, 87, 0.1);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.1);
 }
 
 .cp-service-stat-icon.red {
@@ -120,22 +120,22 @@
 }
 
 .cp-service-tabs button:hover {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-service-tabs button.active {
   background: var(--cray-hover);
   border-color: var(--cray-border);
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-service-tabs button > span {
   padding: 3px 8px;
 
-  background: rgba(212, 173, 96, 0.1);
+  background: rgba(var(--cray-accent-rgb), 0.1);
   border-radius: 5px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 11px;
 }
 
@@ -159,7 +159,7 @@
 }
 
 .cp-service-month:focus {
-  border-color: #d4ad60;
+  border-color: var(--cray-accent);
 }
 
 /* =====================================
@@ -199,7 +199,7 @@
   border: 1px solid var(--cray-border);
   border-radius: 9px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-service-car strong,
@@ -240,7 +240,7 @@
 }
 
 .cp-service-reminder-card.soon {
-  border-left-color: #d4ad60;
+  border-left-color: var(--cray-accent);
 }
 
 .cp-service-reminder-card.overdue {
@@ -291,8 +291,8 @@
 }
 
 .cp-service-status.soon {
-  color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.1);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.1);
 }
 
 .cp-service-status.overdue {
@@ -322,7 +322,7 @@
 }
 
 .cp-service-reminder-details svg {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   flex-shrink: 0;
 }
 
@@ -364,7 +364,7 @@
 
 .cp-service-reminder-card.soon
 .cp-service-reminder-footer span {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-service-reminder-card.overdue
@@ -396,7 +396,7 @@
 }
 
 .cp-service-page button:focus-visible {
-  outline: 2px solid #d4ad60;
+  outline: 2px solid var(--cray-accent);
   outline-offset: 3px;
 }
 

@@ -182,6 +182,14 @@ app.post("/api/auth/login", async (req, res) => {
     });
   }
 
+  const session = createSession(user);
+  if (persistentImages) {
+    res.cookie(IMAGE_SESSION_COOKIE, session.token, { ...imageCookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+  }
+  res.json(session);
+});
+
+function createSession(user) {
   const token = jwt.sign(
     {
       id: user.id,
@@ -193,18 +201,8 @@ app.post("/api/auth/login", async (req, res) => {
     }
   );
 
-  if (persistentImages) {
-    res.cookie(IMAGE_SESSION_COOKIE, token, { ...imageCookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
-  }
-
-  res.json({
-    token,
-    user: {
-      id: user.id,
-      email: user.email,
-    },
-  });
-});
+  return { token, user: { id: user.id, email: user.email } };
+}
 
 // =====================================
 // CARS - GET ALL
@@ -713,72 +711,79 @@ registerServiceRoutes(app, {
 
 
 // =====================================
-// CHANGE PASSWORD
+// UPDATE SIGN-IN DETAILS
 // =====================================
 
-app.put(
-  "/api/auth/change-password",
-  authRequired,
-  async (req, res) => {
-    const {
-      currentPassword,
-      newPassword,
-    } = req.body || {};
+app.put("/api/auth/change-password", authRequired, (req, res) => (
+  updateCredentials(req, res, true)
+));
 
-    if (
-      typeof currentPassword !== "string" ||
-      typeof newPassword !== "string" ||
-      newPassword.length < 8 ||
-      Buffer.byteLength(newPassword, "utf8") > 72
-    ) {
-      return res.status(400).json({
-        message:
-          "Yeni şifrə minimum 8 simvoldan ibarət olmalıdır və 72 baytı keçməməlidir",
-      });
-    }
+app.put("/api/auth/change-credentials", authRequired, (req, res) => (
+  updateCredentials(req, res, false)
+));
 
-    const data = await loadData();
+async function updateCredentials(req, res, passwordOnly) {
+  const { currentPassword, newPassword, newEmail } = req.body || {};
+  const changePassword = passwordOnly || newPassword !== undefined;
+  const email = !passwordOnly && typeof newEmail === "string" ? newEmail.trim() : "";
 
-    const user = data.users.find(
-      item => item.id === req.user.id
-    );
-
-    if (!user) {
-      return res.status(404).json({
-        message: "İstifadəçi tapılmadı",
-      });
-    }
-
-    const correctPassword = bcrypt.compareSync(
-      currentPassword,
-      user.password
-    );
-
-    if (!correctPassword) {
-      return res.status(400).json({
-        message: "Cari şifrə düzgün deyil",
-      });
-    }
-
-    if (currentPassword === newPassword) {
-      return res.status(400).json({
-        message: "Yeni şifrə fərqli olmalıdır",
-      });
-    }
-
-    user.password = bcrypt.hashSync(
-      newPassword,
-      10
-    );
-
-    await saveData(data);
-
-    res.json({
-      message: "Şifrə uğurla dəyişdirildi",
+  if (changePassword && (
+    typeof newPassword !== "string" ||
+    newPassword.length < 8 ||
+    Buffer.byteLength(newPassword, "utf8") > 72
+  )) {
+    return res.status(400).json({
+      message: "Yeni şifrə minimum 8 simvoldan ibarət olmalıdır və 72 baytı keçməməlidir",
     });
   }
-);
 
+  if (!passwordOnly && newEmail !== undefined && (
+    email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)
+  )) {
+    return res.status(400).json({ message: "Düzgün e-poçt ünvanı daxil edin." });
+  }
+
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    return res.status(400).json({ message: "Cari şifrə düzgün deyil" });
+  }
+
+  const data = await loadData();
+  const user = data.users.find(item => item.id === req.user.id);
+
+  if (!user) {
+    return res.status(404).json({ message: "İstifadəçi tapılmadı" });
+  }
+
+  if (!(await bcrypt.compare(currentPassword, user.password))) {
+    return res.status(400).json({ message: "Cari şifrə düzgün deyil" });
+  }
+
+  const changeEmail = email && email !== user.email;
+  if (!changeEmail && !changePassword) {
+    return res.status(400).json({ message: "Yeni e-poçt və ya yeni şifrə daxil edin." });
+  }
+
+  if (changeEmail && data.users.some(item =>
+    item.id !== user.id && typeof item.email === "string" &&
+    item.email.toLowerCase() === email.toLowerCase()
+  )) {
+    return res.status(409).json({ message: "Bu e-poçt ünvanı artıq istifadə olunur." });
+  }
+
+  if (changePassword && await bcrypt.compare(newPassword, user.password)) {
+    return res.status(400).json({ message: "Yeni şifrə fərqli olmalıdır" });
+  }
+
+  if (changePassword) user.password = await bcrypt.hash(newPassword, 10);
+  if (changeEmail) user.email = email;
+  await saveData(data);
+
+  if (passwordOnly) {
+    return res.json({ message: "Şifrə uğurla dəyişdirildi" });
+  }
+
+  res.json({ ...createSession(user), message: "Giriş məlumatları yeniləndi." });
+}
 
 // =====================================
 // ERROR HANDLER

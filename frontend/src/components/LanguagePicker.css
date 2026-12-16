@@ -18,13 +18,13 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .06em;
-  background: linear-gradient(115deg, #d4ad601a, transparent), var(--cray-surface);
-  border-color: #c59b545e;
+  background: linear-gradient(115deg, rgba(var(--cray-accent-rgb), 0.10), transparent), var(--cray-surface);
+  border-color: var(--cray-accent-border);
   box-shadow: var(--cray-shadow);
 }
 
 .cray-language > svg:last-child {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .language-flag {
@@ -37,7 +37,7 @@
 .cray-language:hover,
 .language-close:hover,
 .language-option:hover {
-  border-color: var(--cray-gold);
+  border-color: var(--cray-accent-text);
   background-color: var(--cray-hover);
 }
 
@@ -66,7 +66,7 @@ body:has(.language-dialog[open]) {
   display: grid;
   gap: 10px;
   padding: clamp(16px, 5vw, 26px);
-  background: radial-gradient(ellipse at top left, #d4ad601a, transparent 62%);
+  background: radial-gradient(ellipse at top left, rgba(var(--cray-accent-rgb), 0.10), transparent 62%);
 }
 
 .language-heading {
@@ -77,9 +77,9 @@ body:has(.language-dialog[open]) {
 }
 
 .language-globe {
-  color: var(--cray-gold);
-  background: #d4ad601c;
-  border: 1px solid #d4ad6044;
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.11);
+  border: 1px solid rgba(var(--cray-accent-rgb), 0.27);
   border-radius: 15px;
   padding: 11px;
   width: 48px;
@@ -89,7 +89,7 @@ body:has(.language-dialog[open]) {
 
 .language-heading small {
   display: block;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-weight: 700;
   font-size: 10px;
   letter-spacing: .19em;
@@ -141,14 +141,14 @@ body:has(.language-dialog[open]) {
 }
 
 .language-option[aria-pressed="true"] {
-  border-color: #c29952;
-  background: linear-gradient(115deg, #d4ad6026, #d4ad600a);
+  border-color: var(--cray-accent);
+  background: linear-gradient(115deg, rgba(var(--cray-accent-rgb), 0.15), rgba(var(--cray-accent-rgb), 0.04));
 }
 
 .language-option[aria-pressed="true"] .language-indicator {
-  background: linear-gradient(135deg, #f4dca7, #c79b4c);
+  background: var(--cray-accent);
   border-color: transparent;
-  color: #102033;
+  color: var(--cray-navy);
 }
 
 @media (max-width: 480px) {

@@ -22,8 +22,8 @@
 }
 
 .cp-expense-stat-icon.gold {
-  color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.1);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.1);
 }
 
 .cp-expense-stat-icon.blue {
@@ -77,11 +77,11 @@
   height: 48px;
   flex-shrink: 0;
 
-  background: rgba(212, 173, 96, 0.1);
+  background: rgba(var(--cray-accent-rgb), 0.1);
   border: 1px solid var(--cray-border);
   border-radius: 10px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-expense-add-info h3 {
@@ -139,7 +139,7 @@
 }
 
 .cp-expense-search:focus-within {
-  border-color: #d4ad60;
+  border-color: var(--cray-accent);
 }
 
 .cp-expense-search svg {
@@ -181,7 +181,7 @@
 
 .cp-expense-toolbar select:focus,
 .cp-expense-add-actions select:focus {
-  border-color: #d4ad60;
+  border-color: var(--cray-accent);
 }
 
 /* RESET BUTTON */
@@ -204,8 +204,8 @@
 }
 
 .cp-expense-reset:hover {
-  color: var(--cray-gold);
-  border-color: #80683e;
+  color: var(--cray-accent-text);
+  border-color: var(--cray-accent-border);
   background: var(--cray-hover);
 }
 
@@ -230,7 +230,7 @@
 .cp-expense-summary strong {
   margin-left: 10px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 16px;
   font-weight: 700;
 }
@@ -264,7 +264,7 @@
   border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cp-expense-car strong {
@@ -297,19 +297,19 @@
   border: 1px solid var(--cray-border);
   border-radius: 7px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   cursor: pointer;
   transition: 0.2s;
 }
 
 .cp-expense-edit:hover {
-  background: #d4ad60;
-  color: #111216;
-  border-color: #d4ad60;
+  background: var(--cray-accent);
+  color: var(--cray-navy);
+  border-color: var(--cray-accent);
 }
 
 .cp-expenses-page button:focus-visible {
-  outline: 2px solid #d4ad60;
+  outline: 2px solid var(--cray-accent);
   outline-offset: 3px;
 }
 

@@ -13,9 +13,9 @@
   display: flex;
   flex-direction: column;
 
-  background: #0d1b2a;
+  background: var(--cray-navy);
   border-right: 1px solid #1b2c40;
-  color: #ffffff;
+  color: var(--cray-white);
 
   overflow-y: auto;
   overflow-x: hidden;
@@ -34,54 +34,22 @@
 
 .cray-sidebar-brand {
   display: flex;
-  align-items: center;
-  gap: 13px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 
   padding: 30px 20px;
   border-bottom: 1px solid #1b2c40;
 }
 
-.cray-brand-logo {
-  width: 45px;
-  height: 45px;
-  flex-shrink: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: linear-gradient(
-    135deg,
-    #e8cc91,
-    #b68b39
-  );
-
-  border-radius: 11px;
-  color: #111216;
-
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -1px;
-
-  box-shadow: 0 4px 18px rgba(212, 173, 96, 0.15);
+.cray-sidebar-brand .cray-logo {
+  width: 168px;
 }
 
-.cray-brand-text h2 {
-  margin: 0 0 5px;
-
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 1.6px;
-  white-space: nowrap;
-
-  color: #e7bf78;
-}
-
-.cray-brand-text span {
+.cray-brand-caption {
   font-size: 8px;
   font-weight: 500;
-  letter-spacing: 1.8px;
-  white-space: nowrap;
+  letter-spacing: 1px;
 
   color: #93a6bf;
 }
@@ -142,13 +110,13 @@
 
 .cray-sidebar-link:hover {
   background: #14263a;
-  color: #ffffff;
+  color: var(--cray-white);
 }
 
 .cray-sidebar-link.active {
-  color: #e7bf78;
-  background: rgba(212, 173, 96, 0.09);
-  border-color: rgba(212, 173, 96, 0.17);
+  color: var(--cray-accent-light);
+  background: rgba(var(--cray-accent-rgb), 0.09);
+  border-color: rgba(var(--cray-accent-rgb), 0.17);
 }
 
 .cray-sidebar-link.active::before {
@@ -162,16 +130,16 @@
   width: 3px;
   border-radius: 4px;
 
-  background: #e7bf78;
+  background: var(--cray-accent);
 }
 
 .cray-link-arrow {
-  color: #e7bf78;
+  color: var(--cray-accent-light);
 }
 
 .cray-sidebar-link:focus-visible,
 .cray-logout-button:focus-visible {
-  outline: 2px solid #e7bf78;
+  outline: 2px solid var(--cray-accent-light);
   outline-offset: 2px;
 }
 
@@ -204,10 +172,10 @@
   height: 40px;
   flex-shrink: 0;
 
-  background: rgba(212, 173, 96, 0.1);
+  background: rgba(var(--cray-accent-rgb), 0.1);
   border-radius: 8px;
 
-  color: #e7bf78;
+  color: var(--cray-accent-light);
 }
 
 .cray-profile-info {
@@ -218,7 +186,7 @@
 }
 
 .cray-profile-info strong {
-  color: #eeeeee;
+  color: var(--cray-white);
   font-size: 13px;
   font-weight: 600;
   overflow: hidden;
@@ -288,7 +256,7 @@
   width: 7px;
   height: 7px;
 
-  background: #e7bf78;
+  background: var(--cray-accent);
   border-radius: 50%;
 }
 

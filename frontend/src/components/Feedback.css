@@ -73,7 +73,7 @@ body:has(.cray-confirm[open]) { overflow: hidden; }
 
 #confirm-item {
   display: block;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   margin: 12px 0 8px;
   font-size: 15px;
 }
@@ -116,7 +116,7 @@ body:has(.cray-confirm[open]) { overflow: hidden; }
 .confirm-actions button:hover { filter: brightness(.94); }
 .cray-confirm button:disabled { opacity: .65; cursor: wait; }
 .cray-confirm button:focus-visible, .feedback-close:focus-visible {
-  outline: 2px solid var(--cray-gold);
+  outline: 2px solid var(--cray-accent-text);
   outline-offset: 3px;
 }
 
@@ -210,9 +210,9 @@ body:has(.cray-confirm[open]) { overflow: hidden; }
   gap: 8px;
   margin-top: 11px;
   padding: 7px 11px;
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   background: var(--cray-surface);
-  border: 1px solid #c2995277;
+  border: 1px solid var(--cray-accent-border);
   border-radius: 10px;
   font-size: 13px;
   font-weight: 650;

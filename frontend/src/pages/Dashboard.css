@@ -27,8 +27,8 @@
 }
 
 .cp-stat-icon.gold {
-  color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.1);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.1);
 }
 
 .cp-stat-icon.green {
@@ -90,8 +90,8 @@
   width: 42px;
   height: 42px;
 
-  color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.08);
+  color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.08);
   border-radius: 8px;
 }
 
@@ -120,7 +120,7 @@
   display: flex;
   align-items: center;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -154,8 +154,8 @@
 
   background: linear-gradient(
     to top,
-    #80612f,
-    #d4ad60
+    var(--cray-accent-text),
+    var(--cray-accent)
   );
 
   transition: height 0.4s ease;
@@ -256,7 +256,7 @@
 .cp-dashboard .cray-page-heading {
   background: url("./fleet.svg") right 5% center / 45% auto no-repeat,
     radial-gradient(ellipse at 75% 140%, #324760, transparent 62%),
-    linear-gradient(115deg, #0d1b2a, #182b44);
+    linear-gradient(115deg, var(--cray-navy), #182b44);
   border-radius: 18px;
   border: 1px solid #ffffff14;
   padding: 28px 32px;
@@ -273,12 +273,12 @@
 }
 
 .cp-dashboard .cray-eyebrow {
-  color: #efc983;
+  color: var(--cray-accent-light);
   font-weight: 700;
 }
 
 .cp-dashboard .cray-page-heading h1 {
-  color: white;
+  color: var(--cray-white);
   font-size: clamp(30px, 3vw, 40px);
 }
 

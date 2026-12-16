@@ -984,32 +984,37 @@ body {
 ================================== */
 
 :root {
+  --cray-accent-rgb: 244, 81, 35;
+  --cray-accent: rgb(var(--cray-accent-rgb));
+  --cray-accent-light: #ff805d;
+  --cray-accent-border: rgba(var(--cray-accent-rgb), 0.45);
+  --cray-navy: #101B2B;
+  --cray-white: #FFFFFF;
   --cray-bg: #f3f5f8;
-  --cray-surface: #fff;
+  --cray-surface: var(--cray-white);
   --cray-border: #dfe4eb;
-  --cray-gold: #8b601e;
-  --cray-text: #152438;
+  --cray-accent-text: #b33316;
+  --cray-text: var(--cray-navy);
   --cray-muted: #586a7f;
   --cray-success: #087651;
   --cray-danger: #b63445;
   --cray-blue: #285fb8;
   --cray-purple: #7844ae;
-  --cray-hover: #f5ecdc;
+  --cray-hover: rgba(var(--cray-accent-rgb), 0.08);
   --cray-shadow: 0 4px 16px #14293c06, 0 1px 3px #14293c05;
 }
 
 :root[data-bs-theme="dark"] {
-  --cray-bg: #090f19;
-  --cray-surface: #121d2c;
+  --cray-bg: var(--cray-navy);
+  --cray-surface: #182537;
   --cray-border: #253447;
-  --cray-gold: #e6c181;
-  --cray-text: #eef3fb;
+  --cray-accent-text: var(--cray-accent-light);
+  --cray-text: var(--cray-white);
   --cray-muted: #a1b1c6;
   --cray-success: #62dbb2;
   --cray-danger: #ff929e;
   --cray-blue: #88b7ff;
   --cray-purple: #c5a0ff;
-  --cray-hover: #302b25;
   --cray-shadow: 0 5px 20px #0002;
 }
 
@@ -1103,13 +1108,6 @@ body {
   cursor: pointer;
 }
 
-.cray-breadcrumb {
-  color: var(--cray-gold);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
 .cray-breadcrumb-divider {
   color: var(--cray-muted);
 }
@@ -1138,11 +1136,11 @@ body {
   align-items: center;
   justify-content: center;
 
-  background: rgba(212, 173, 96, 0.1);
-  border: 1px solid rgba(212, 173, 96, 0.2);
+  background: rgba(var(--cray-accent-rgb), 0.1);
+  border: 1px solid rgba(var(--cray-accent-rgb), 0.2);
   border-radius: 10px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 17px;
   font-weight: 700;
 }
@@ -1192,11 +1190,11 @@ body {
 
 .cray-theme-toggle:hover {
   background: var(--cray-hover);
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cray-app button:focus-visible {
-  outline: 3px solid var(--cray-blue);
+  outline: 3px solid var(--cray-accent);
   outline-offset: 3px;
 }
 
@@ -1222,7 +1220,7 @@ body {
 
   margin-bottom: 13px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 
   font-size: 10px;
   font-weight: 600;
@@ -1260,13 +1258,9 @@ body {
   border: none;
   border-radius: 8px;
 
-  background: linear-gradient(
-    135deg,
-    #d4ad60,
-    #e4c88d
-  );
+  background: var(--cray-accent);
 
-  color: #111216;
+  color: var(--cray-navy);
 
   font-size: 13px;
   font-weight: 700;
@@ -1287,7 +1281,7 @@ body {
   border: 1px solid var(--cray-border);
   border-radius: 7px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 12px;
 
   cursor: pointer;
@@ -1295,8 +1289,8 @@ body {
 }
 
 .cray-secondary-button:hover {
-  border-color: var(--cray-gold);
-  background: rgba(212, 173, 96, 0.05);
+  border-color: var(--cray-accent-text);
+  background: rgba(var(--cray-accent-rgb), 0.05);
 }
 
 /* ==================================
@@ -1324,7 +1318,7 @@ body {
 }
 
 .cray-stat-card:hover {
-  border-color: rgba(212, 173, 96, 0.4);
+  border-color: rgba(var(--cray-accent-rgb), 0.4);
 }
 
 .cray-stat-top {
@@ -1348,10 +1342,10 @@ body {
   align-items: center;
   justify-content: center;
 
-  background: rgba(212, 173, 96, 0.08);
+  background: rgba(var(--cray-accent-rgb), 0.08);
   border-radius: 9px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cray-stat-card h2 {
@@ -1453,7 +1447,7 @@ body {
 }
 
 .cray-table .cray-money {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-weight: 600;
 }
 
@@ -1471,7 +1465,7 @@ body {
 
   border-bottom: 1px solid var(--cray-border);
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 13px;
 }
 
@@ -1507,7 +1501,7 @@ body {
 }
 
 .cray-empty svg {
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
 }
 
 .cray-empty h3,
@@ -1536,8 +1530,8 @@ body {
 
   border-radius: 20px;
 
-  background: rgba(212, 173, 96, 0.08);
-  color: var(--cray-gold);
+  background: rgba(var(--cray-accent-rgb), 0.08);
+  color: var(--cray-accent-text);
 }
 
 /* ==================================
@@ -1553,7 +1547,7 @@ body {
   border: 1px solid var(--cray-border);
   border-radius: 8px;
 
-  color: var(--cray-gold);
+  color: var(--cray-accent-text);
   font-size: 13px;
 }
 
@@ -1636,6 +1630,13 @@ body {
     display: inline-flex;
   }
 
+  .cray-topbar-logo {
+    --cray-logo-image: url("./assets/cray-park-mark.svg");
+
+    width: 32px;
+    aspect-ratio: 304 / 240;
+  }
+
   .cray-topbar {
     padding: 15px 20px;
   }
@@ -1695,7 +1696,6 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .cray-breadcrumb,
   .cray-breadcrumb-divider,
   .cray-user-info {
     display: none;
@@ -1742,12 +1742,12 @@ body {
 }
 
 .cray-car-grid .text-success {
-  color: var(--cray-gold) !important;
+  color: var(--cray-accent-text) !important;
 }
 
 .cray-car-grid .badge {
-  background: rgba(212, 173, 96, 0.1) !important;
-  color: var(--cray-gold) !important;
+  background: rgba(var(--cray-accent-rgb), 0.1) !important;
+  color: var(--cray-accent-text) !important;
 }
 
 .cray-car-grid .list-group-item {
@@ -1786,7 +1786,7 @@ body {
 
 .cray-car-grid .car-card:hover {
   transform: translateY(-3px);
-  border-color: #80683e !important;
+  border-color: var(--cray-accent-border) !important;
 }
 
 .cray-car-grid .car-image {
@@ -1834,8 +1834,8 @@ body {
 
   padding: 14px 12px;
 
-  background: rgba(212, 173, 96, 0.07) !important;
-  border: 1px solid rgba(212, 173, 96, 0.15);
+  background: rgba(var(--cray-accent-rgb), 0.07) !important;
+  border: 1px solid rgba(var(--cray-accent-rgb), 0.15);
   border-radius: 8px;
 }
 
@@ -1846,7 +1846,7 @@ body {
 
 .cray-car-grid .expense-heading span:last-child {
   background: transparent !important;
-  color: var(--cray-gold) !important;
+  color: var(--cray-accent-text) !important;
 
   font-size: 16px;
   font-weight: 700;
@@ -1872,7 +1872,7 @@ body {
 }
 
 .cray-car-grid .expense-item strong {
-  color: var(--cray-gold) !important;
+  color: var(--cray-accent-text) !important;
 }
 
 .cray-car-grid .expense-item small {
@@ -1906,14 +1906,14 @@ body {
 }
 
 .cray-car-grid .car-actions button:first-child {
-  background: rgba(212, 173, 96, 0.08) !important;
-  color: var(--cray-gold) !important;
-  border: 1px solid #77613c !important;
+  background: rgba(var(--cray-accent-rgb), 0.08) !important;
+  color: var(--cray-accent-text) !important;
+  border: 1px solid var(--cray-accent-border) !important;
 }
 
 .cray-car-grid .car-actions button:first-child:hover {
-  background: #d4ad60 !important;
-  color: #111216 !important;
+  background: var(--cray-accent) !important;
+  color: var(--cray-navy) !important;
 }
 
 .cray-car-grid .car-actions button:last-child {
@@ -1948,13 +1948,8 @@ body {
 
 }
 
-.cray-brand-text span {
-  white-space: normal;
-  letter-spacing: 1px;
-}
-
 @media (max-width: 760px) {
-  .cray-breadcrumb, .cray-breadcrumb-divider, .cray-user-info {
+  .cray-breadcrumb-divider, .cray-user-info {
     display: none;
   }
   .cray-current-page {

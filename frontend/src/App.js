@@ -2,7 +2,7 @@ import { useFeedback } from "./components/Feedback";
 import { t, language, changeLanguage } from "./i18n";
 import { BACKEND_ORIGIN } from "./services/apiOrigin";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 import {
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import LanguagePicker from "./components/LanguagePicker";
+import BrandLogo from "./components/BrandLogo";
 import Sidebar from "./components/Sidebar";
 import LoginModal from "./components/LoginModal";
 import AddCarModal from "./components/AddCarModal";
@@ -99,10 +100,12 @@ function App() {
   const [token, setToken] = useState(() =>
     localStorage.getItem("app_token") || null
   );
+  const activeToken = useRef(token);
 
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
+  const [carsRetry, setCarsRetry] = useState(0);
 
   const [activePage, setActivePage] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -149,7 +152,7 @@ function App() {
       });
 
     return () => controller.abort();
-  }, [token, revision]);
+  }, [token, revision, carsRetry]);
 
   // LOGIN
 
@@ -157,19 +160,27 @@ function App() {
     setShowLogin(true);
   };
 
-  const handleLogged = ({ token: authToken, user }) => {
-    notify("Sistemə daxil oldunuz.");
+  const saveSession = ({ token: authToken, user }) => {
+    activeToken.current = authToken;
     setToken(authToken);
     setUser(user);
-
     localStorage.setItem("app_user", JSON.stringify(user));
+  };
 
+  const handleLogged = session => {
+    saveSession(session);
+    notify("Sistemə daxil oldunuz.");
     setShowLogin(false);
+  };
+
+  const handleCredentialsChanged = (session, requestToken) => {
+    if (activeToken.current === requestToken) saveSession(session);
   };
 
   // LOGOUT
 
   const handleLogout = () => {
+    activeToken.current = null;
     clearScope();
     notify("Hesabdan çıxdınız.");
     axios.post(`${API_URL}/auth/logout`).catch(() => {});
@@ -401,6 +412,7 @@ const renderPage = () => {
           user={user}
           token={token}
           onLogin={handleLoginClick}
+          onCredentialsChanged={handleCredentialsChanged}
         />
       );
 
@@ -445,11 +457,9 @@ const renderPage = () => {
               <Menu size={24} />
             </button>
 
-            <span className="cray-breadcrumb">
-              CRAY PARK
-            </span>
+            <BrandLogo className="cray-topbar-logo" />
 
-            <span className="cray-breadcrumb-divider">
+            <span className="cray-breadcrumb-divider" aria-hidden="true">
               /
             </span>
 
@@ -527,7 +537,7 @@ const renderPage = () => {
             <div className="cray-error" role="alert">
               <span>{t(fetchError)}</span>
 
-              <button onClick={fetchCars}>
+              <button type="button" onClick={() => setCarsRetry(attempt => attempt + 1)}>
                 {t("Yenidən yoxla")}
               </button>
             </div>
@@ -549,11 +559,12 @@ const renderPage = () => {
 
       {/* MODALS */}
 
-      <LoginModal
-        show={showLogin}
-        onClose={() => setShowLogin(false)}
-        onLogged={handleLogged}
-      />
+      {showLogin && (
+        <LoginModal
+          onClose={() => setShowLogin(false)}
+          onLogged={handleLogged}
+        />
+      )}
 
       <AddCarModal
         show={showAdd}

@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 
 import React from "react";
+import BrandLogo from "./BrandLogo";
 
 import {
   LayoutDashboard,
@@ -69,14 +70,8 @@ export default function Sidebar({
       {/* Logo */}
 
       <div className="cray-sidebar-brand">
-        <div className="cray-brand-logo">
-          CP
-        </div>
-
-        <div className="cray-brand-text">
-          <h2>CRAY PARK</h2>
-          <span>{t("FLEET MANAGEMENT")}</span>
-        </div>
+        <BrandLogo />
+        <span className="cray-brand-caption">{t("FLEET MANAGEMENT")}</span>
       </div>
 
       {/* Navigation */}

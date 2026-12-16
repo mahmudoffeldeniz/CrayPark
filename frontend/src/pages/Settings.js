@@ -22,16 +22,15 @@ import {
 import "./Drivers.css";
 import "./Settings.css";
 
-export default function Settings({
-  user,
-  token,
-  onLogin,
-}) {
-  const [password, setPassword] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
+const emptyCredentials = {
+  newEmail: "",
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
+
+export default function Settings({ user, token, onLogin, onCredentialsChanged }) {
+  const [credentials, setCredentials] = useState(emptyCredentials);
 
   const { notify, revision } = useFeedback();
   const [preferences, setPreferences] = useState(
@@ -43,7 +42,7 @@ export default function Settings({
     setPreferences(getServiceSettings(userId));
   }, [userId, revision]);
 
-  const [passwordMessage, setPasswordMessage] =
+  const [credentialsMessage, setCredentialsMessage] =
     useState(null);
 
   const [settingsMessage, setSettingsMessage] =
@@ -51,63 +50,49 @@ export default function Settings({
 
   const [saving, setSaving] = useState(false);
 
-  const changePassword = e => {
-    setPassword(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  const changeCredentials = e => {
+    const { name, value } = e.target;
+    setCredentials(prev => ({ ...prev, [name]: value }));
   };
 
-  const submitPassword = async e => {
+  const submitCredentials = async e => {
     e.preventDefault();
-
     if (saving) return;
 
-    setPasswordMessage(null);
+    const { currentPassword, newPassword, confirmPassword } = credentials;
+    const newEmail = credentials.newEmail.trim();
+    const update = { currentPassword };
 
-    if (
-      password.newPassword !== password.confirmPassword
-    ) {
-      setPasswordMessage({
-        error: true,
-        text: "Yeni şifrələr uyğun gəlmir.",
-      });
+    if (newEmail && newEmail !== user.email) update.newEmail = newEmail;
+    if (newPassword) update.newPassword = newPassword;
 
+    if (newPassword !== confirmPassword) {
+      setCredentialsMessage({ error: true, text: "Yeni şifrələr uyğun gəlmir." });
       return;
     }
 
+    if (!update.newEmail && !update.newPassword) {
+      setCredentialsMessage({ error: true, text: "Yeni e-poçt və ya yeni şifrə daxil edin." });
+      return;
+    }
+
+    setCredentialsMessage(null);
     setSaving(true);
 
     try {
-      const res = await axios.put(
-        `${BACKEND_ORIGIN}/api/auth/change-password`,
-        {
-          currentPassword: password.currentPassword,
-          newPassword: password.newPassword,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const { data } = await axios.put(
+        `${BACKEND_ORIGIN}/api/auth/change-credentials`,
+        update,
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setPasswordMessage({
-        error: false,
-        text: res.data.message,
-      });
-
-      setPassword({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
+      onCredentialsChanged(data, token);
+      setCredentials(emptyCredentials);
+      setCredentialsMessage({ error: false, text: data.message });
     } catch (err) {
-      setPasswordMessage({
+      setCredentialsMessage({
         error: true,
-        text:
-          err.response?.data?.message ||
-          "Şifrə dəyişdirilmədi.",
+        text: err.response?.data?.message || "Giriş məlumatları yenilənmədi.",
       });
     } finally {
       setSaving(false);
@@ -186,7 +171,7 @@ export default function Settings({
 
       <div className="cp-settings-grid">
 
-        {/* PASSWORD */}
+        {/* SIGN-IN DETAILS */}
 
         <section className="cp-settings-card">
 
@@ -195,16 +180,32 @@ export default function Settings({
 
             <div>
               <h2>{t("Hesab təhlükəsizliyi")}</h2>
-              <p>{t("Giriş şifrənizi dəyişdirin.")}</p>
+              <p>{t("Giriş e-poçtunuzu və ya şifrənizi yeniləyin.")}</p>
             </div>
           </div>
 
           <form
-            onSubmit={submitPassword}
-            onInvalid={validationHandler(text => setPasswordMessage({ error: true, text }))}
+            onSubmit={submitCredentials}
+            onInvalid={validationHandler(text => setCredentialsMessage({ error: true, text }))}
           >
 
-            {message(passwordMessage)}
+            {message(credentialsMessage)}
+
+            <label className="cp-driver-field">
+              <span>{t("Yeni e-poçt")}</span>
+              <input
+                type="email"
+                name="newEmail"
+                autoComplete="email"
+                maxLength={254}
+                value={credentials.newEmail}
+                onChange={changeCredentials}
+                disabled={saving}
+              />
+              <small className="cp-settings-hint">
+                {t("Cari e-poçt: {email}", { email: user.email })}
+              </small>
+            </label>
 
             <label className="cp-driver-field">
               <span>{t("Cari şifrə")}</span>
@@ -213,8 +214,9 @@ export default function Settings({
                 type="password"
                 name="currentPassword"
                 autoComplete="current-password"
-                value={password.currentPassword}
-                onChange={changePassword}
+                value={credentials.currentPassword}
+                onChange={changeCredentials}
+                disabled={saving}
                 required
               />
             </label>
@@ -227,9 +229,9 @@ export default function Settings({
                 name="newPassword"
                 autoComplete="new-password"
                 minLength={8}
-                value={password.newPassword}
-                onChange={changePassword}
-                required
+                value={credentials.newPassword}
+                onChange={changeCredentials}
+                disabled={saving}
               />
             </label>
 
@@ -241,11 +243,15 @@ export default function Settings({
                 name="confirmPassword"
                 autoComplete="new-password"
                 minLength={8}
-                value={password.confirmPassword}
-                onChange={changePassword}
-                required
+                value={credentials.confirmPassword}
+                onChange={changeCredentials}
+                disabled={saving}
               />
             </label>
+
+            <p className="cp-settings-hint">
+              {t("Yalnız dəyişmək istədiyiniz məlumatı və cari şifrənizi daxil edin.")}
+            </p>
 
             <button
               className="cray-primary-button"
@@ -254,9 +260,7 @@ export default function Settings({
             >
               <Save size={18} />
 
-              {saving
-                ? t("Yadda saxlanılır...")
-                : t("Şifrəni dəyiş")}
+              {t(saving ? "Yadda saxlanılır..." : "Yadda saxla")}
             </button>
 
           </form>

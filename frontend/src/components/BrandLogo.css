@@ -1,0 +1,15 @@
+.cray-logo {
+  --cray-logo-source: url("../assets/cray-park-v2-on-light.svg");
+
+  display: block;
+  flex-shrink: 0;
+  width: 140px;
+  aspect-ratio: 28 / 5;
+  background: var(--cray-logo-image, var(--cray-logo-source)) left center / contain no-repeat;
+}
+
+:root[data-bs-theme="dark"] .cray-logo,
+.cray-sidebar-brand .cray-logo,
+.cray-login-brand .cray-logo {
+  --cray-logo-source: url("../assets/cray-park-v2-on-dark.svg");
+}
